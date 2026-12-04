@@ -17,6 +17,11 @@ pub const RIBBON_H: f32 = TAB_H + BODY_H;
 const BIG_W: f32 = 56.0;
 const SMALL_W: f32 = 118.0;
 const SMALL_H: f32 = 22.0;
+const OVF_W: f32 = 36.0;
+
+fn group_w(g: &Group) -> f32 {
+    g.big.len() as f32 * BIG_W + g.small.len().div_ceil(3) as f32 * SMALL_W + 6.0
+}
 
 struct Group {
     name: &'static str,
@@ -120,7 +125,22 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
         p.rect_filled(body, 0.0, t.panel);
         p.line_segment([body.left_bottom(), body.right_bottom()], Stroke::new(1.0, t.border));
         let mut x = body.left() + 6.0;
-        for g in tab_groups(tab) {
+        let all = tab_groups(tab);
+        // Fit as many whole groups as the width allows; the rest go to the overflow panel.
+        let total: f32 = all.iter().map(group_w).sum();
+        let avail = body.width() - 12.0;
+        let reserve = if total > avail { OVF_W } else { 0.0 };
+        let mut used = 0.0;
+        let mut fit = 0;
+        for g in &all {
+            if used + group_w(g) > avail - reserve {
+                break;
+            }
+            used += group_w(g);
+            fit += 1;
+        }
+        let hidden: Vec<Group> = all.iter().skip(fit).map(|g| Group { name: g.name, big: g.big, small: g.small }).collect();
+        for g in all.into_iter().take(fit) {
             let top = body.top() + 4.0;
             let gx0 = x;
             for (icon, cmd, label) in g.big {
@@ -159,6 +179,50 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
             let name = crate::i18n::t(g.name).to_string();
             p.text(pos2((gx0 + x - 6.0) / 2.0, body.bottom() - 4.0), Align2::CENTER_BOTTOM, name, FontId::proportional(11.0), t.text_dim);
             p.line_segment([pos2(x - 3.0, body.top() + 6.0), pos2(x - 3.0, body.bottom() - 6.0)], Stroke::new(1.0, t.border));
+        }
+        if !hidden.is_empty() {
+            let br = Rect::from_min_size(pos2(body.right() - OVF_W - 2.0, body.top() + 4.0), vec2(OVF_W, BODY_H - 24.0));
+            let oid = egui::Id::new("lilicad_ribbon_ovf");
+            let mut open: bool = ui.ctx().data_mut(|d| d.get_persisted(oid)).unwrap_or(false);
+            let resp = ui.interact(br, ui.scope_id().with("rovf"), Sense::click());
+            if open || resp.hovered() {
+                p.rect_filled(br, 3.0, t.control_hover.gamma_multiply(0.6));
+            }
+            p.text(br.center(), Align2::CENTER_CENTER, "\u{00BB}", FontId::proportional(22.0), t.text);
+            let _ = resp.clone().on_hover_text("More commands");
+            if resp.clicked() {
+                open = !open;
+            }
+            if open {
+                let ctx = ui.ctx().clone();
+                let area = egui::Area::new(egui::Id::new("lilicad_ribbon_ovf_panel"))
+                    .order(egui::Order::Foreground)
+                    .fixed_pos(pos2((br.right() - 360.0).max(body.left()), body.bottom()))
+                    .show(&ctx, |ui| {
+                        egui::Frame::popup(ui.style()).show(ui, |ui| {
+                            ui.set_max_width(360.0);
+                            egui::ScrollArea::vertical().max_height(360.0).show(ui, |ui| {
+                                for g in &hidden {
+                                    ui.label(egui::RichText::new(crate::i18n::t(g.name).to_string()).weak());
+                                    ui.horizontal_wrapped(|ui| {
+                                        for (_, cmd, label) in g.big.iter().chain(g.small.iter()) {
+                                            if ui.button(crate::i18n::t(label).to_string()).clicked() {
+                                                clicked = Some(cmd);
+                                                open = false;
+                                            }
+                                        }
+                                    });
+                                    ui.separator();
+                                }
+                            });
+                        });
+                    });
+                let outside = ctx.input(|i| i.pointer.any_pressed()) && !area.response.contains_pointer() && !resp.hovered();
+                if outside || ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+                    open = false;
+                }
+            }
+            ui.ctx().data_mut(|d| d.insert_persisted(oid, open));
         }
     });
     ui.ctx().data_mut(|d| d.insert_persisted(id, tab));
