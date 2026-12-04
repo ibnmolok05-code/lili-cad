@@ -1,10 +1,17 @@
 name: LiliCad build
+# macOS legs removed 2026-12-05: a hosted macOS minute costs ~10x a Linux one and the
+# account has no card until 1 January. See docs/family-ci.md in liliapps-hub.
 on: [push, workflow_dispatch]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   desktop:
+    timeout-minutes: 20
     strategy:
       matrix:
-        os: [windows-latest, macos-latest]
+        os: [os:, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -12,11 +19,13 @@ jobs:
       - run: cargo build --release -p cadcraft
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: lilicad-${{ matrix.os }}
           path: |
             target/release/cadcraft.exe
             target/release/cadcraft
   web:
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,6 +36,7 @@ jobs:
       - run: cd apps/cadcraft-web && trunk build --release
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: lilicad-web
           path: dist/web
       - name: Headless screenshot of web build
@@ -37,5 +47,6 @@ jobs:
           ls -la web-screenshot.png
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: lilicad-web-screenshot
           path: web-screenshot.png
