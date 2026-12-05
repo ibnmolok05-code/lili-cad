@@ -25,6 +25,21 @@ pub use template::{qnew_template, set_qnew_template};
 /// through [`crate::capped_read`] rather than buffering to EOF.
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) const MAX_DRAWING_BYTES: usize = 512 << 20;
+
+/// A byte count as a person reads it: "512 MB", "1.5 GB", "700 KB".
+fn human_size(bytes: u64) -> String {
+    const KB: u64 = 1 << 10;
+    const MB: u64 = 1 << 20;
+    const GB: u64 = 1 << 30;
+    let (n, unit) = if bytes >= GB {
+        (bytes as f64 / GB as f64, "GB")
+    } else if bytes >= MB {
+        (bytes as f64 / MB as f64, "MB")
+    } else {
+        (bytes as f64 / KB as f64, "KB")
+    };
+    if (n - n.round()).abs() < 0.05 { format!("{}{unit}", n.round() as u64) } else { format!("{n:.1}{unit}") }
+}
 /// Largest `.scr` script accepted from a local path.
 #[cfg(not(target_arch = "wasm32"))]
 const MAX_SCRIPT_BYTES: usize = 64 << 20;
@@ -600,6 +615,21 @@ fn run_open(s: &mut Session, p: &Value) -> Result<Value> {
         #[cfg(not(target_arch = "wasm32"))]
         {
             crate::file_access::check_read(path).map_err(|e| bad("open", e))?;
+            // Refuse an oversized file before reading it, naming its size and the limit: the read
+            // itself only learns that the limit was passed.
+            if let Ok(meta) = std::fs::metadata(path) {
+                if meta.is_file() && meta.len() > MAX_DRAWING_BYTES as u64 {
+                    return Err(bad(
+                        "open",
+                        format!(
+                            "{} is {}, and Lili CAD opens files up to {}",
+                            file_name(path),
+                            human_size(meta.len()),
+                            human_size(MAX_DRAWING_BYTES as u64)
+                        ),
+                    ));
+                }
+            }
             let bytes =
                 crate::capped_read::read_capped(std::path::Path::new(path), MAX_DRAWING_BYTES).map_err(|e| bad("open", format!("{path}: {e}")))?;
             let i = open_bytes(s, &bytes, path, Some(path.to_string()))?;
