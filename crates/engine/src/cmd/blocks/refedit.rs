@@ -50,7 +50,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("refedit", "Edit Reference In-Place", run_refedit)
             .menu(&["Tools", "Xref and Block In-place Editing", "Edit Reference In-Place"])
             .alias(&["-refedit"])
-            .params("{handle? | handles? | name? (a block or xref reference, default the selection), path?: [handles of nested block references, outermost first] | nested?: block name (the first nested reference to it), objects?: [block object handles] (default all)} → {block, insert, working: [handles], faded, path, xref?: {name, file, version: its $ACADVER, binary}}. Editing an xref writes its file back on REFCLOSE Save, in the version and form it was read in (refused for versions CADCraft does not write, such as R12).")
+            .params("{handle? | handles? | name? (a block or xref reference, default the selection), path?: [handles of nested block references, outermost first] | nested?: block name (the first nested reference to it), objects?: [block object handles] (default all)} → {block, insert, working: [handles], faded, path, xref?: {name, file, version: its $ACADVER, binary}}. Editing an xref writes its file back on REFCLOSE Save, in the version and form it was read in (refused for versions Lili CAD does not write, such as R12).")
             .enabled(has_doc)
             .interactive(|_| Ok(Box::new(RefeditM::default()))),
         CommandSpec::new("refedit.levels", "Reference Nesting Levels", run_levels)
@@ -339,7 +339,7 @@ fn file_form(file: &std::path::Path, src: &Drawing, head: &[u8]) -> Result<(Opti
         return Err(bad(
             "refedit",
             format!(
-                "{} is an {code} file, and CADCraft writes only 2000 to 2018 files, so the edit couldn't be saved in the file's own version; open it with XOPEN instead",
+                "{} is an {code} file, and Lili CAD writes only 2000 to 2018 files, so the edit couldn't be saved in the file's own version; open it with XOPEN instead",
                 file.display()
             ),
         ));

@@ -6,6 +6,16 @@
 //!   ligatures, mapped to Unicode presentation forms. Fonts with OpenType Arabic features are
 //!   shaped by `harfrust` instead (the `complex` module); the presentation forms serve fonts
 //!   without them (older fonts that only map the presentation-form code points).
+//!
+//! Not the same thing as the family crate `lili-ui-text`. That crate is the one implementation of
+//! bidi for UI widget strings (layer names, command lines, palettes, carets): it returns strings in
+//! display order and byte-range runs. This module is the drawing engine's glyph layout, and it
+//! does what `lili-ui-text` does not: Arabic joining and presentation forms for faces without
+//! OpenType Arabic features, bracket mirroring, per-character embedding levels ([`char_levels`],
+//! [`reorder`], used by MTEXT), and runs as character-index ranges ([`visual_runs`]) that the
+//! shaper walks. It already follows the family rule (bidi on the logical string, each right-to-left
+//! run shaped in reading order, the display string never re-segmented). Do not delete it in favour
+//! of `lili-ui-text`; use that crate for text painted by the UI layer instead.
 
 use std::ops::Range;
 

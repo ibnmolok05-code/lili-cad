@@ -1,6 +1,6 @@
-# CADCraft Ukrainian interface catalog — original translations by @dmatviichuk.
+# Lili CAD Ukrainian interface catalog — original translations by @dmatviichuk.
 # License: MIT OR Apache-2.0 (the repository LICENSE-MIT and LICENSE-APACHE).
-# Written from CADCraft's English strings; no proprietary translations were copied.
+# Written from Lili CAD's English strings; no proprietary translations were copied.
 # UTF-8: context<TAB>English source<TAB>Ukrainian translation.
 # Empty context = ordinary label; @plural = one|few|many forms with {n}.
 # Keep command IDs, keywords, technology/product names and user data unchanged.
@@ -52,7 +52,7 @@
 	> Greater than	> Більше ніж
 	A variable name starts with a letter and has only letters, digits and _	Ім'я змінної починається з літери й містить лише літери, цифри та _
 	About	Про програму
-	About CADCraft	Про CADCraft
+	About Lili CAD	Про Lili CAD
 	Absolute	Абсолютні
 	Add Leader	Додати виноску
 	Additional angles	Додаткові кути
@@ -115,7 +115,7 @@
 	ByBlock	За блоком
 	ByColor	За кольором
 	ByLayer	За шаром
-	CADCraft Help	Довідка CADCraft
+	Lili CAD Help	Довідка Lili CAD
 	Cancel	Скасувати
 	Cartesian (x, y)	Декартові (x, y)
 	Center	Центр
@@ -724,7 +724,7 @@
 	Quick Select...	Швидкий вибір...
 	QuickCalc	Калькулятор
 	QuickCalc Pick	Вибір для калькулятора
-	Quit CADCraft	Вийти з CADCraft
+	Quit Lili CAD	Вийти з Lili CAD
 	Radius	Радіус
 	Raster Image	Растрове зображення
 	Ray	Промінь
@@ -959,7 +959,7 @@
 # Options dialog (OPTIONS).
 	A drawing opened from a file keeps that file's format.	Креслення, відкрите з файлу, зберігає формат цього файлу.
 	An array that would create more objects than this is refused.	Масив, що створив би більше об'єктів, буде відхилено.
-	CADCraft keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	CADCraft зберігає ці параметри, режими об'єктної прив'язки та перемикачі креслення для вашого облікового запису й відновлює їх під час запуску.
+	Lili CAD keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	Lili CAD зберігає ці параметри, режими об'єктної прив'язки та перемикачі креслення для вашого облікового запису й відновлює їх під час запуску.
 	Changes apply at once and are kept for next time.	Зміни застосовуються одразу й зберігаються на наступний раз.
 	Command line history	Історія командного рядка
 	Copy as JSON	Копіювати як JSON
@@ -1234,7 +1234,7 @@
 @plural	{n} contributor	{n} учасник|{n} учасники|{n} учасників
 	Drawing as bytes	Креслення як байти
 	Services	Служби
-	Hide CADCraft	Приховати CADCraft
+	Hide Lili CAD	Приховати Lili CAD
 	Hide Others	Приховати інші
 	Accessibility	Спеціальні можливості
 	Show System Cursor	Показувати системний курсор
@@ -1377,7 +1377,7 @@
 	More than {n} aliases.	Понад {n} псевдонімів.
 	Alias file: {file}	Файл псевдонімів: {file}
 	No alias file loaded. REINIT replaces these aliases with a file's.	Файл псевдонімів не завантажено. REINIT замінює ці псевдоніми псевдонімами з файлу.
-	Aliases are saved in your CADCraft profile and survive restarts.	Псевдоніми зберігаються в профілі CADCraft і не зникають після перезапуску.
+	Aliases are saved in your Lili CAD profile and survive restarts.	Псевдоніми зберігаються в профілі Lili CAD і не зникають після перезапуску.
 	Alias	Псевдонім
 	Command	Команда
 	overrides built-in	замінює вбудований
@@ -1393,7 +1393,7 @@
 	Customize	Налаштування інтерфейсу
 	Edit Command Aliases (PGP)...	Редагувати псевдоніми команд (PGP)...
 	Check for Updates…	Перевірити оновлення…
-	CADCraft is up to date.	Встановлено найновішу версію CADCraft.
+	Lili CAD is up to date.	Встановлено найновішу версію Lili CAD.
 	Could not check for updates.	Не вдалося перевірити оновлення.
 	Edit Reference	Редагування посилання
 	Saving writes {file}	Збереження записує {file}
@@ -1449,8 +1449,8 @@
 	Replaces the shortcut of {commands}	Замінює комбінацію клавіш команди: {commands}
 	Needs Ctrl, Alt or a function key	Потрібна клавіша Ctrl, Alt або функціональна клавіша
 	Press the keys	Натисніть клавіші
-	Back to CADCraft's shortcut	Повернути комбінацію CADCraft
-	A shortcut you give wins over CADCraft's own. Changes apply at once and are kept for next time.	Ваша комбінація клавіш має перевагу над комбінацією CADCraft. Зміни застосовуються одразу й зберігаються.
+	Back to Lili CAD's shortcut	Повернути комбінацію Lili CAD
+	A shortcut you give wins over Lili CAD's own. Changes apply at once and are kept for next time.	Ваша комбінація клавіш має перевагу над комбінацією Lili CAD. Зміни застосовуються одразу й зберігаються.
 	Right-Click Customization...	Налаштування правої кнопки...
 	Right-Click Customization	Налаштування правої кнопки
 	Turn on time-sensitive right-click	Увімкнути залежне від часу клацання правою кнопкою
@@ -1469,9 +1469,9 @@
 	Shortcut Menu: always enabled	Контекстне меню: завжди
 	Shortcut Menu: enabled when command options are present	Контекстне меню: коли команда має параметри
 	Use system title bar	Використовувати системний заголовок вікна
-	Show a basic title bar for the window buttons above CADCraft's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	Показує простий заголовок вікна з кнопками над заголовком CADCraft. GNOME не малює заголовки для застосунків, тому цей не відповідає його темі.
-	Check for updates when CADCraft starts	Перевіряти оновлення під час запуску CADCraft
-	Turned off, CADCraft never offers an update on its own; Help ▸ Check for Updates… still looks.	Якщо вимкнено, CADCraft ніколи сам не пропонує оновлення; Довідка ▸ Перевірити оновлення… усе одно перевіряє.
+	Show a basic title bar for the window buttons above Lili CAD's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	Показує простий заголовок вікна з кнопками над заголовком Lili CAD. GNOME не малює заголовки для застосунків, тому цей не відповідає його темі.
+	Check for updates when Lili CAD starts	Перевіряти оновлення під час запуску Lili CAD
+	Turned off, Lili CAD never offers an update on its own; Help ▸ Check for Updates… still looks.	Якщо вимкнено, Lili CAD ніколи сам не пропонує оновлення; Довідка ▸ Перевірити оновлення… усе одно перевіряє.
 
 # ArtCraft feature naming
 	Additional Tools	Додаткові інструменти

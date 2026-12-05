@@ -16,7 +16,15 @@ const STABLE_PACKAGE_ID: &str = "ai.storyteller.cadcraft";
 /// The app id of the nightly bundle (`packaging/linux/flatpak-bundle.sh`).
 const NIGHTLY_PACKAGE_ID: &str = "ai.storyteller.cadcraft.nightly";
 
-const STABLE_DIR_NAMES: &[&str] = &["CADCraft", "cadcraft"];
+// Folder names eframe and the installers use for the app's own storage. "CADCraft" stays:
+// the on-disk folders were not renamed.
+const STABLE_DIR_NAMES: &[&str] = &["CADCraft", "Lili CAD", "cadcraft"];
+
+/// The macOS bundle's folder name: `CADCraft.app` today (packaging/macos/package.sh), "Lili CAD.app"
+/// once the bundle takes the display name.
+#[cfg(target_os = "macos")]
+const APP_BUNDLE_NAMES: &[&str] = &["CADCraft.app", "Lili CAD.app"];
+
 const FORBIDDEN_ENV_VARS: &[&str] = &["CADCRAFT_CONFIG_DIR"];
 const PORTABLE_MARKERS: &[&str] = &[PORTABLE_MARKER];
 const FOLDER_ONLY_ENTRIES: &[&str] = &["autosave", "logs", "support", "single-instance", "plotters", "crash-reports"];
@@ -29,7 +37,7 @@ pub fn spec() -> AppProfileSpec {
 fn spec_with_env(env: impl Fn(&str) -> Option<OsString>) -> AppProfileSpec {
     AppProfileSpec {
         app_id: APP_ID,
-        display_name: "CADCraft",
+        display_name: "Lili CAD",
         stable_dir_names: STABLE_DIR_NAMES,
         stable_package_id: STABLE_PACKAGE_ID,
         nightly_package_id: NIGHTLY_PACKAGE_ID,
@@ -66,9 +74,13 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
             let library = home.join("Library");
             roots.push(library.join("Preferences/ai.storyteller.cadcraft.plist"));
             roots.push(library.join("Saved Application State/ai.storyteller.cadcraft.savedState"));
-            roots.push(home.join("Applications/CADCraft.app"));
+            for app in APP_BUNDLE_NAMES.iter().copied() {
+                roots.push(home.join("Applications").join(app));
+            }
         }
-        roots.push(PathBuf::from("/Applications/CADCraft.app"));
+        for app in APP_BUNDLE_NAMES.iter().copied() {
+            roots.push(PathBuf::from("/Applications").join(app));
+        }
     }
     roots
 }
@@ -130,7 +142,7 @@ mod tests {
 
         let s = spec_with_env(|key| env.get(key).cloned());
         assert_eq!(s.app_id, APP_ID);
-        assert_eq!(s.display_name, "CADCraft");
+        assert_eq!(s.display_name, "Lili CAD");
         assert_eq!(s.stable_dir_names, STABLE_DIR_NAMES);
         assert_eq!(s.stable_package_id, STABLE_PACKAGE_ID);
         assert_eq!(s.nightly_package_id, NIGHTLY_PACKAGE_ID);
@@ -154,8 +166,8 @@ mod tests {
             assert!(
                 s.extra_forbidden_roots.contains(&PathBuf::from("/home/tester/Library/Saved Application State/ai.storyteller.cadcraft.savedState"))
             );
-            assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/home/tester/Applications/CADCraft.app")));
-            assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/Applications/CADCraft.app")));
+            assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/home/tester/Applications/Lili CAD.app")));
+            assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/Applications/Lili CAD.app")));
         }
     }
 

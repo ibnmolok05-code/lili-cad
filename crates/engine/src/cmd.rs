@@ -10,6 +10,7 @@ pub mod clipboard;
 pub mod constraints;
 mod dimstyle_cli;
 mod dimstyles;
+mod textstyle;
 mod draw;
 mod draw2;
 mod draworder;
@@ -196,6 +197,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
         v.extend(draw2::specs());
         v.extend(annotate::specs());
         v.extend(dimstyles::specs());
+        v.extend(textstyle::specs());
         v.extend(dimstyle_cli::specs());
         v.extend(mleader_edit::specs());
         v.extend(annoscale::specs());

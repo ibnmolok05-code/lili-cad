@@ -53,12 +53,12 @@ impl NativeMenu {
         let language = app.language();
         let mut submenus = Vec::new();
         let mut counter = 0usize;
-        let app_menu = Submenu::new("LiliCad", true);
-        let about = MenuItem::with_id("cc-about", i18n::tr(language, "About CADCraft"), true, None);
+        let app_menu = Submenu::new("Lili CAD", true);
+        let about = MenuItem::with_id("cc-about", "About Lili CAD".to_string(), true, None);
         let discord = MenuItem::with_id("cc-discord", i18n::tr(language, "Join the ArtCraft Discord…"), true, None);
         let predefined = vec![
             ("Services", PredefinedMenuItem::services(Some(i18n::tr(language, "Services")))),
-            ("Hide CADCraft", PredefinedMenuItem::hide(Some(i18n::tr(language, "Hide CADCraft")))),
+            ("Hide Lili CAD", PredefinedMenuItem::hide(Some(i18n::tr(language, "Hide Lili CAD")))),
             ("Hide Others", PredefinedMenuItem::hide_others(Some(i18n::tr(language, "Hide Others")))),
             ("Show All", PredefinedMenuItem::show_all(Some(i18n::tr(language, "Show All")))),
         ];
@@ -71,9 +71,9 @@ impl NativeMenu {
                 let _ = app_menu.append(&PredefinedMenuItem::separator());
             }
         }
-        let quit = MenuItem::with_id(craft_quit::QUIT_MENU_ID, i18n::tr(language, "Quit CADCraft"), true, accel("Cmd+Q"));
+        let quit = MenuItem::with_id(craft_quit::QUIT_MENU_ID, i18n::tr(language, "Quit Lili CAD"), true, accel("Cmd+Q"));
         let _ = app_menu.append(&quit);
-        items.insert("cc-about".into(), ("ui.dialog.about".into(), "About CADCraft".into(), about));
+        items.insert("cc-about".into(), ("ui.dialog.about".into(), "About Lili CAD".into(), about));
         items.insert("cc-discord".into(), ("ui.discord".into(), "Join the ArtCraft Discord…".into(), discord));
         items.insert("cc-settings".into(), ("options".into(), "Settings...".into(), settings));
         let _ = menu.append(&app_menu);
@@ -140,7 +140,7 @@ impl NativeMenu {
             for (label, item) in &self.predefined {
                 item.set_text(i18n::tr(language, label));
             }
-            self.quit.set_text(i18n::tr(language, "Quit CADCraft"));
+            self.quit.set_text(i18n::tr(language, "Quit Lili CAD"));
             for (label, submenu) in &self.submenus {
                 submenu.set_text(i18n::tr_menu(language, label));
             }

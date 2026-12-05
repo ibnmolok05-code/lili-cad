@@ -1,6 +1,6 @@
-# CADCraft Brazilian Portuguese (pt-BR) interface catalog.
+# Lili CAD Brazilian Portuguese (pt-BR) interface catalog.
 # License: MIT OR Apache-2.0 (the repository LICENSE-MIT and LICENSE-APACHE).
-# Written from CADCraft's English strings; no proprietary translations were copied.
+# Written from Lili CAD's English strings; no proprietary translations were copied.
 # UTF-8: context<TAB>English source<TAB>Portuguese translation.
 # Empty context = ordinary label; @plural = one|other forms with {n}.
 # Keep command IDs, keywords, technology/product names and user data unchanged.
@@ -30,7 +30,7 @@
 	A drawing opened from a file keeps that file's format.	Um desenho aberto de um arquivo mantém o formato desse arquivo.
 	A variable name starts with a letter and has only letters, digits and _	Um nome de variável começa com uma letra e contém apenas letras, dígitos e _
 	About	Sobre
-	About CADCraft	Sobre o CADCraft
+	About Lili CAD	Sobre o Lili CAD
 	Absolute	Absoluto
 	Add Current Scale	Adicionar escala atual
 	Add Leader	Adicionar linha de chamada
@@ -106,9 +106,9 @@
 	ByBlock	PorBloco
 	ByColor	PorCor
 	ByLayer	PorCamada
-	CADCraft	CADCraft
-	CADCraft Help	Ajuda do CADCraft
-	CADCraft keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	O CADCraft mantém estas preferências, os modos de snap a objetos e as opções de desenho na sua conta de usuário e os restaura ao iniciar.
+	Lili CAD	Lili CAD
+	Lili CAD Help	Ajuda do Lili CAD
+	Lili CAD keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	O Lili CAD mantém estas preferências, os modos de snap a objetos e as opções de desenho na sua conta de usuário e os restaura ao iniciar.
 	Cancel	Cancelar
 	Cartesian (x, y)	Cartesiano (x, y)
 	Center	Centro
@@ -795,7 +795,7 @@
 	Quick Select Properties	Propriedades da seleção rápida
 	Quick Select...	Seleção rápida...
 	QuickCalc	Calculadora rápida
-	Quit CADCraft	Sair do CADCraft
+	Quit Lili CAD	Sair do Lili CAD
 	Radius	Raio
 	Raster Image	Imagem raster
 	Ray	Semirreta
@@ -1219,7 +1219,7 @@
 @plural	{n} contributor	{n} colaborador|{n} colaboradores
 	Drawing as bytes	Desenho como bytes
 	Services	Serviços
-	Hide CADCraft	Ocultar o CADCraft
+	Hide Lili CAD	Ocultar o Lili CAD
 	Hide Others	Ocultar outros
 	Accessibility	Acessibilidade
 	Show System Cursor	Exibir cursor do sistema
@@ -1252,7 +1252,7 @@
 	Select using two clicks only	Selecionar apenas com dois cliques
 	Define each corner of the selection window with a separate click.	Defina cada canto da janela de seleção com um clique separado.
 	Check for Updates…	Verificar atualizações…
-	CADCraft is up to date.	O CADCraft está atualizado.
+	Lili CAD is up to date.	O Lili CAD está atualizado.
 	Could not check for updates.	Não foi possível verificar atualizações.
 	Add a drawing file as a block library	Adicionar um arquivo de desenho como biblioteca de blocos
 	Add a folder of drawings or a drawing file to use its blocks.	Adicione uma pasta de desenhos ou um arquivo de desenho para usar seus blocos.
@@ -1494,7 +1494,7 @@ menu	View	Exibir
 	Edit Text	Edit Text
 	The drawing changed. Close the window and open it again.	O desenho mudou. Feche a janela e abra-a novamente.
 	Use system title bar	Usar a barra de título do sistema
-	Show a basic title bar for the window buttons above CADCraft's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	Mostra uma barra de título simples com os botões da janela acima da do CADCraft. O GNOME não desenha barras de título para os aplicativos, então esta não segue o tema dele.
+	Show a basic title bar for the window buttons above Lili CAD's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	Mostra uma barra de título simples com os botões da janela acima da do Lili CAD. O GNOME não desenha barras de título para os aplicativos, então esta não segue o tema dele.
 
 # ArtCraft feature naming
 	Additional Tools	Ferramentas adicionais

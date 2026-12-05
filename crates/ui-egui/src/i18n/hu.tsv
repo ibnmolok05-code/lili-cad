@@ -1,6 +1,6 @@
-# CADCraft Hungarian interface catalog — original translations by the CADCraft contributors.
+# Lili CAD Hungarian interface catalog — original translations by the Lili CAD contributors.
 # License: MIT OR Apache-2.0 (the repository LICENSE-MIT and LICENSE-APACHE).
-# Written from CADCraft's English strings; no proprietary translations were copied.
+# Written from Lili CAD's English strings; no proprietary translations were copied.
 # Clean room: every entry is written from the plain meaning of the English label in ordinary
 # computing and technical drawing vocabulary. No other product's Hungarian interface, string table
 # or terminology database was consulted, and no other catalog is used as a source.
@@ -50,7 +50,7 @@
 	A drawing opened from a file keeps that file's format.	A fájlból megnyitott rajz megtartja a fájl formátumát.
 	A variable name starts with a letter and has only letters, digits and _	A változónév betűvel kezdődik, és csak betűt, számjegyet és _ jelet tartalmazhat
 	About	Névjegy
-	About CADCraft	A CADCraft névjegye
+	About Lili CAD	A Lili CAD névjegye
 	Absolute	Abszolút
 	Accessibility	Akadálymentesség
 	Add	Hozzáad
@@ -139,8 +139,8 @@
 	ByBlock	Blokk szerint
 	ByColor	Szín szerint
 	ByLayer	Réteg szerint
-	CADCraft Help	A CADCraft súgója
-	CADCraft keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	A CADCraft ezeket a beállításokat, objektumillesztési módokat és rajzolási kapcsolókat a felhasználói fiókodhoz menti, és indításkor visszaállítja.
+	Lili CAD Help	A Lili CAD súgója
+	Lili CAD keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	A Lili CAD ezeket a beállításokat, objektumillesztési módokat és rajzolási kapcsolókat a felhasználói fiókodhoz menti, és indításkor visszaállítja.
 	Calibrate	Kalibrálás
 	Calibrate 3D Mouse	3D egér kalibrálása
 	Cancel	Mégse
@@ -478,7 +478,7 @@
 	Hide All	Összes elrejtése
 	Hide All Constraint Bars	Összes kényszersáv elrejtése
 	Hide All Dynamic Dimensions	Összes dinamikus méret elrejtése
-	Hide CADCraft	A CADCraft elrejtése
+	Hide Lili CAD	A Lili CAD elrejtése
 	Hide Layer List	Réteglista elrejtése
 	Hide Objects	Objektumok elrejtése
 	Hide Others	Többi elrejtése
@@ -821,7 +821,7 @@
 	Quick Select...	Gyorskijelölés...
 	QuickCalc	Gyorsszámológép
 	QuickCalc Pick	Érték felvétele a gyorsszámológépbe
-	Quit CADCraft	Kilépés a CADCraftból
+	Quit Lili CAD	Kilépés a Lili CADból
 	Radius	Sugár
 	Raster Image	Raszterkép
 	Ray	Félegyenes
@@ -1344,7 +1344,7 @@ menu	Draw	Rajzolás
 menu	Modify	Módosítás
 menu	View	Nézet
 	Check for Updates…	Frissítések keresése…
-	CADCraft is up to date.	A CADCraft naprakész.
+	Lili CAD is up to date.	A Lili CAD naprakész.
 	Could not check for updates.	A frissítések keresése nem sikerült.
 	Add a drawing file as a block library	Rajzfájl hozzáadása blokkkönyvtárként
 	Add a folder of drawings or a drawing file to use its blocks.	Adj hozzá egy rajzokat tartalmazó mappát vagy egy rajzfájlt, hogy használhasd a blokkjait.
@@ -1389,7 +1389,7 @@ menu	View	Nézet
 	Edit Text	Edit Text
 	The drawing changed. Close the window and open it again.	A rajz megváltozott. Zárja be az ablakot, és nyissa meg újra.
 	Use system title bar	A rendszer címsorának használata
-	Show a basic title bar for the window buttons above CADCraft's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	Egyszerű címsort jelenít meg az ablak gombjaival a CADCraft saját címsora fölött. A GNOME nem rajzol címsort az alkalmazásoknak, ezért ez nem követi a témáját.
+	Show a basic title bar for the window buttons above Lili CAD's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	Egyszerű címsort jelenít meg az ablak gombjaival a Lili CAD saját címsora fölött. A GNOME nem rajzol címsort az alkalmazásoknak, ezért ez nem követi a témáját.
 
 # ArtCraft feature naming
 	Additional Tools	További eszközök

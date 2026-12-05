@@ -135,9 +135,9 @@ const MAX_DEVICES: usize = 1000;
 
 /// The built-in devices: name, output, description.
 const BUILTIN: [(&str, PlotOutput, &str); 3] = [
-    ("CADCraft PDF", PlotOutput::Pdf, "Vector PDF"),
-    ("CADCraft PNG", PlotOutput::Png, "Raster PNG image"),
-    ("CADCraft SVG", PlotOutput::Svg, "Vector SVG image"),
+    ("Lili CAD PDF", PlotOutput::Pdf, "Vector PDF"),
+    ("Lili CAD PNG", PlotOutput::Png, "Raster PNG image"),
+    ("Lili CAD SVG", PlotOutput::Svg, "Vector SVG image"),
 ];
 
 /// A page setup's "no device" name.
@@ -165,7 +165,7 @@ fn builtins() -> Vec<PlotterConfig> {
 }
 
 fn is_builtin(name: &str) -> bool {
-    BUILTIN.iter().any(|(n, _, _)| n.eq_ignore_ascii_case(name.trim()))
+    BUILTIN.iter().any(|(n, _, _)| n.eq_ignore_ascii_case(&current_name(name.trim())))
 }
 
 /// The user's devices (unreadable files are skipped), sorted by name.
@@ -195,6 +195,15 @@ pub fn device_names() -> Vec<String> {
     devices().into_iter().map(|c| c.name).collect()
 }
 
+/// A built-in device's name as saved drawings and scripts from before the rename wrote it
+/// ("CADCraft PDF") turned into its current one ("Lili CAD PDF"); other names unchanged.
+fn current_name(n: &str) -> String {
+    match n.get(..9) {
+        Some(head) if head.eq_ignore_ascii_case("CADCraft ") => format!("Lili CAD {}", &n[9..]),
+        _ => n.to_string(),
+    }
+}
+
 /// The device called `name` (any case; a `.plotter.json` suffix is ignored).
 pub fn find_device(name: &str) -> Option<PlotterConfig> {
     let n = name.trim();
@@ -202,7 +211,7 @@ pub fn find_device(name: &str) -> Option<PlotterConfig> {
     if n.is_empty() || n.eq_ignore_ascii_case(NO_DEVICE) {
         return None;
     }
-    if let Some((b, o, d)) = BUILTIN.iter().find(|(b, _, _)| b.eq_ignore_ascii_case(n)) {
+    if let Some((b, o, d)) = BUILTIN.iter().find(|(b, _, _)| b.eq_ignore_ascii_case(&current_name(n))) {
         return Some(builtin(b, *o, d));
     }
     let st = store();
@@ -632,7 +641,7 @@ fn run_plottermanager(_s: &mut Session, p: &Value) -> Result<Value> {
                         Some(o) => o.as_str().and_then(PlotOutput::parse).ok_or_else(|| bad(cmd, "`output` must be pdf, png or svg"))?,
                         None => PlotOutput::Pdf,
                     };
-                    let (b, o, _) = BUILTIN.iter().find(|(_, o, _)| *o == output).copied().unwrap_or(("CADCraft PDF", PlotOutput::Pdf, ""));
+                    let (b, o, _) = BUILTIN.iter().find(|(_, o, _)| *o == output).copied().unwrap_or(("Lili CAD PDF", PlotOutput::Pdf, ""));
                     builtin(b, o, "")
                 }
             };

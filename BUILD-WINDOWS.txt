@@ -1,0 +1,7 @@
+Lili CAD - Windows build
+========================
+1. Install Rust from https://rustup.rs: stable, the MSVC toolchain, and the "Visual Studio C++ build tools" it asks for.
+2. Double-click build.cmd in this folder (or run it in a terminal). The first build takes a while, later ones are quick.
+3. When it finishes, target\release\cadcraft.exe is the app. Double-click it.
+
+The web build is optional and not needed for daily work.

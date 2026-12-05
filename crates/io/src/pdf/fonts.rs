@@ -50,6 +50,11 @@ impl Fonts {
         if let Some((_, f)) = self.by_face.get(&k) {
             return f.clone();
         }
+        // NOTE: `Font::new` passes no axis coordinates, so a variable font (the bundled Cairo and
+        // Noto Naskh Arabic) is embedded at its default instance (wght 400), the same one the
+        // engine draws today (it always uses the default location). The moment the engine can set a
+        // weight or axis for outline text, pass those coordinates with `Font::new_variable`, or the
+        // PDF will silently disagree with the screen.
         let len = face.bytes.len();
         let font = (self.count < MAX_FONTS && self.bytes.saturating_add(len) <= MAX_FONT_BYTES && subset::embedding(face) == Embedding::Allowed)
             .then(|| Font::new(face.bytes.clone().into(), face.index))

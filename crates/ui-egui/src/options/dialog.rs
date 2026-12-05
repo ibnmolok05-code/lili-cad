@@ -100,7 +100,7 @@ fn agents(app: &mut CadApp, ui: &mut egui::Ui) {
         hint(
             ui,
             crate::tl!(
-                "AI apps reach the open CADCraft window once ArtCraft Launcher › Settings › AI agents is available on this computer. Until then they work with CADCraft without a window."
+                "AI apps reach the open Lili CAD window once ArtCraft Launcher › Settings › AI agents is available on this computer. Until then they work with Lili CAD without a window."
             ),
         );
         return;
@@ -273,7 +273,7 @@ fn display(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>) {
         hint(
             ui,
             crate::tl!(
-                "Show a basic title bar for the window buttons above CADCraft's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme."
+                "Show a basic title bar for the window buttons above Lili CAD's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme."
             ),
         );
     }
@@ -667,10 +667,10 @@ fn preferences(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>
     if !cfg!(target_arch = "wasm32") {
         ui.add_space(6.0);
         let mut check = app.options.check_updates_at_start;
-        if ui.checkbox(&mut check, crate::tl!("Check for updates when CADCraft starts")).changed() {
+        if ui.checkbox(&mut check, crate::tl!("Check for updates when Lili CAD starts")).changed() {
             changes.insert("checkUpdatesAtStart".into(), json!(check));
         }
-        hint(ui, crate::tl!("Turned off, CADCraft never offers an update on its own; Help ▸ Check for Updates… still looks."));
+        hint(ui, crate::tl!("Turned off, Lili CAD never offers an update on its own; Help ▸ Check for Updates… still looks."));
     }
     ui.ctx().data_mut(|d| d.insert_temp(egui::Id::unique(RIGHT_CLICK), right_click));
 }
@@ -770,7 +770,7 @@ fn right_click_window(o: &super::UiOptions, ctx: &egui::Context, open: &mut bool
 
 fn profiles(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>) {
     ui.label(crate::tl!(
-        "CADCraft keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts."
+        "Lili CAD keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts."
     ));
     ui.add_space(8.0);
     ui.horizontal(|ui| {

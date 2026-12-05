@@ -61,6 +61,41 @@ impl std::fmt::Debug for Face {
     }
 }
 
+/// One axis of a variable font: its four-character tag ("wght"), the name the font gives it, its
+/// range, and whether the font asks user interfaces to hide it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Axis {
+    pub tag: String,
+    pub name: String,
+    pub min: f32,
+    pub default: f32,
+    pub max: f32,
+    pub hidden: bool,
+}
+
+impl Face {
+    /// The face's variable-font axes in the font's own order; empty for a static font.
+    pub fn axes(&self) -> Vec<Axis> {
+        use skrifa::MetadataProvider;
+        let Some(f) = self.font() else { return Vec::new() };
+        let axes = f.axes();
+        (0..axes.len())
+            .filter_map(|i| axes.get(i))
+            .map(|a| {
+                let tag = a.tag().to_string();
+                let name = f
+                    .localized_strings(a.name_id())
+                    .next()
+                    .map(|s| s.chars().take(MAX_NAME_CHARS).filter(|c| !c.is_control()).take(80).collect::<String>())
+                    .map(|s| s.trim().to_string())
+                    .filter(|s| !s.is_empty())
+                    .unwrap_or_else(|| tag.clone());
+                Axis { tag, name, min: a.min_value(), default: a.default_value(), max: a.max_value(), hidden: a.is_hidden() }
+            })
+            .collect()
+    }
+}
+
 impl Face {
     /// Face `index` of font file `bytes`, if it parses.
     pub fn new(bytes: Arc<Vec<u8>>, index: u32) -> Option<Face> {
@@ -607,11 +642,17 @@ pub fn installed() -> Vec<FontFile> {
 
 /// Whether a text style font is drawn as named: a font CADCraft found, or its own stroke font.
 /// Other names (an SHX file, a missing TTF) are drawn with a substitute ([`crate::TextFont::resolve`]).
+/// The axes of the variable font a text style names: empty when the font is missing, static, or
+/// not a font CADCraft can read.
+pub fn axes_of(name: &str) -> Vec<Axis> {
+    find(name).map(|f| f.axes()).unwrap_or_default()
+}
+
 pub fn available(name: &str) -> bool {
     let k = key(name);
     // The built-in stroke font is CADCraft's own stand-in for the basic stroke fonts.
     let stand_in = matches!(k.trim_end_matches(".shx"), "txt" | "simplex" | "romans");
-    k.is_empty() || stand_in || k == crate::BUILTIN_FONT.to_ascii_lowercase() || crate::shx::find(name).is_some() || find(name).is_some()
+    k.is_empty() || stand_in || crate::is_builtin_font(&k) || crate::shx::find(name).is_some() || find(name).is_some()
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -876,7 +917,7 @@ fn is_stroke_name(k: &str) -> bool {
     k.is_empty()
         || k.ends_with(".shx")
         || std::path::Path::new(k).extension().is_some_and(|extension| extension.eq_ignore_ascii_case("shx"))
-        || k == crate::BUILTIN_FONT.to_ascii_lowercase()
+        || crate::is_builtin_font(k)
         || k == "txt"
         || k == "simplex"
         || k == "romans"

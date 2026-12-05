@@ -44,8 +44,8 @@ pub fn app_id() -> &'static str {
 
 pub const fn name_for(identity: LaunchIdentity) -> &'static str {
     match identity {
-        LaunchIdentity::Stable => "LiliCad",
-        LaunchIdentity::NightlyV1 => "LiliCad Nightly",
+        LaunchIdentity::Stable => "Lili CAD",
+        LaunchIdentity::NightlyV1 => "Lili CAD Nightly",
     }
 }
 
@@ -71,8 +71,8 @@ mod tests {
     fn nightly_identity_is_distinct_and_never_enables_stable_services() {
         assert_eq!(id_for(LaunchIdentity::Stable), APP_ID);
         assert_ne!(id_for(LaunchIdentity::NightlyV1), APP_ID);
-        assert_eq!(name_for(LaunchIdentity::Stable), "LiliCad");
-        assert_eq!(name_for(LaunchIdentity::NightlyV1), "LiliCad Nightly");
+        assert_eq!(name_for(LaunchIdentity::Stable), "Lili CAD");
+        assert_eq!(name_for(LaunchIdentity::NightlyV1), "Lili CAD Nightly");
         assert!(stable_services_for(LaunchIdentity::Stable));
         assert!(!stable_services_for(LaunchIdentity::NightlyV1));
     }

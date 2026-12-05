@@ -16,6 +16,7 @@
 #![forbid(unsafe_code)]
 
 pub mod bidi;
+pub mod bundled;
 mod complex;
 mod linebreak;
 mod mtext;
@@ -34,7 +35,15 @@ mod craft_fonts;
 pub use craft_fonts::{CRAFT_FONTS, CraftFont};
 
 /// Name of the built-in font.
-pub const BUILTIN_FONT: &str = "CADCraft Stroke";
+pub const BUILTIN_FONT: &str = "Lili CAD Stroke";
+/// The built-in font's earlier name, still in saved drawings: it names the same font.
+pub const LEGACY_BUILTIN_FONT: &str = "CADCraft Stroke";
+
+/// Whether `name` is the built-in stroke font, under its name or its earlier one.
+pub fn is_builtin_font(name: &str) -> bool {
+    let n = name.trim();
+    n.eq_ignore_ascii_case(BUILTIN_FONT) || n.eq_ignore_ascii_case(LEGACY_BUILTIN_FONT)
+}
 
 /// One laid-out run of text: strokes in local coordinates (baseline at y = 0, x from 0).
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -358,7 +367,7 @@ impl TextFont {
             return TextFont::Outline(f);
         }
         let n = font.trim();
-        let builtin = n.is_empty() || n.eq_ignore_ascii_case(BUILTIN_FONT);
+        let builtin = n.is_empty() || is_builtin_font(n);
         let alt = ttf::font_alt();
         let (alt_main, alt_big) = alt.split_once(',').map_or((alt.as_str(), ""), |(a, b)| (a.trim(), b.trim()));
         let main = if builtin { None } else { shx::find(n).or_else(|| shx::find(alt_main)) };

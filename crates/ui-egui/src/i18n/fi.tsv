@@ -1,6 +1,6 @@
-# CADCraft Finnish interface catalog — original translations by the CADCraft contributors.
+# Lili CAD Finnish interface catalog — original translations by the Lili CAD contributors.
 # License: MIT OR Apache-2.0 (the repository LICENSE-MIT and LICENSE-APACHE).
-# Written from CADCraft's English strings; no proprietary translations were copied.
+# Written from Lili CAD's English strings; no proprietary translations were copied.
 # Clean room: every entry is written from the plain meaning of the English label in ordinary
 # Finnish computing vocabulary. No other product's Finnish interface, string table or terminology
 # database was consulted, and no other catalog is used as a source.
@@ -43,7 +43,7 @@
 	A drawing opened from a file keeps that file's format.	Tiedostosta avattu piirustus säilyttää tiedoston muodon.
 	A variable name starts with a letter and has only letters, digits and _	Muuttujan nimi alkaa kirjaimella ja sisältää vain kirjaimia, numeroita ja merkkiä _
 	About	Tietoja
-	About CADCraft	Tietoja CADCraftista
+	About Lili CAD	Tietoja Lili CADista
 	Absolute	Absoluuttinen
 	Accessibility	Saavutettavuus
 	Add	Lisää
@@ -119,8 +119,8 @@
 	ByBlock	Lohkon mukaan
 	ByColor	Värin mukaan
 	ByLayer	Tason mukaan
-	CADCraft Help	CADCraft-ohje
-	CADCraft keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	CADCraft säilyttää nämä asetukset, kohdistustilat ja piirtoapuvalinnat käyttäjätililläsi ja palauttaa ne käynnistyessään.
+	Lili CAD Help	Lili CAD-ohje
+	Lili CAD keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	Lili CAD säilyttää nämä asetukset, kohdistustilat ja piirtoapuvalinnat käyttäjätililläsi ja palauttaa ne käynnistyessään.
 	Calibrate	Kalibroi
 	Calibrate 3D Mouse	Kalibroi 3D-hiiri
 	Cancel	Peruuta
@@ -425,7 +425,7 @@
 	Hide All	Piilota kaikki
 	Hide All Constraint Bars	Piilota kaikki rajoitepalkit
 	Hide All Dynamic Dimensions	Piilota kaikki dynaamiset mitat
-	Hide CADCraft	Piilota CADCraft
+	Hide Lili CAD	Piilota Lili CAD
 	Hide Layer List	Piilota tasoluettelo
 	Hide Objects	Piilota objektit
 	Hide Others	Piilota muut
@@ -744,7 +744,7 @@
 	Quick Select...	Pikavalinta...
 	QuickCalc	Pikalaskin
 	QuickCalc Pick	Pikalaskimen poiminta
-	Quit CADCraft	Lopeta CADCraft
+	Quit Lili CAD	Lopeta Lili CAD
 	Radius	Säde
 	Raster Image	Rasterikuva
 	Ray	Puolisuora
@@ -1248,7 +1248,7 @@ menu	View	Näytä
 	Animation Effects	Animaatiotehosteet
 	Animation effects	Animaatiotehosteet
 	B	B
-	CADCraft	CADCraft
+	Lili CAD	Lili CAD
 	Not a number or distance: {text}	Ei luku eikä etäisyys: {text}
 	Query Texts	Tekstien kysely
 	Align Multileaders	Tasaa monijohtoviivat
@@ -1447,7 +1447,7 @@ menu	View	Näytä
 	US Survey Mile	US-maanmittausmaili
 	Font	Fontti
 	Check for Updates…	Tarkista päivitykset…
-	CADCraft is up to date.	CADCraft on ajan tasalla.
+	Lili CAD is up to date.	Lili CAD on ajan tasalla.
 	Could not check for updates.	Päivityksiä ei voitu tarkistaa.
 	Block Description...	Lohkon kuvaus...
 	Named Viewports...	Nimetyt näkymäikkunat...
@@ -1501,9 +1501,9 @@ menu	View	Näytä
 	Save Anyway	Tallenna silti
 	Save cancelled: {path} was not changed.	Tallennus peruttiin: tiedostoa {path} ei muutettu.
 	{count} more types	{count} muuta tyyppiä
-	A shortcut you give wins over CADCraft's own. Changes apply at once and are kept for next time.	Antamasi pikanäppäin ohittaa CADCraftin oman. Muutokset tulevat voimaan heti ja säilyvät seuraavaan kertaan.
-	Aliases are saved in your CADCraft profile and survive restarts.	Aliakset tallennetaan CADCraft-profiiliisi ja säilyvät uudelleenkäynnistyksen yli.
-	Back to CADCraft's shortcut	Palauta CADCraftin pikanäppäin
+	A shortcut you give wins over Lili CAD's own. Changes apply at once and are kept for next time.	Antamasi pikanäppäin ohittaa Lili CADin oman. Muutokset tulevat voimaan heti ja säilyvät seuraavaan kertaan.
+	Aliases are saved in your Lili CAD profile and survive restarts.	Aliakset tallennetaan Lili CAD-profiiliisi ja säilyvät uudelleenkäynnistyksen yli.
+	Back to Lili CAD's shortcut	Palauta Lili CADin pikanäppäin
 	Command Mode	Komentotila
 	Default Mode	Oletustila
 	ENTER	Enter-näppäin
@@ -1581,7 +1581,7 @@ menu	View	Näytä
 	Box blank	Tyhjä neliö
 	Box filled	Täytetty neliö
 	Center mark size	Keskimerkin koko
-	Check for updates when CADCraft starts	Tarkista päivitykset, kun CADCraft käynnistyy
+	Check for updates when Lili CAD starts	Tarkista päivitykset, kun Lili CAD käynnistyy
 	Click a block, then pick its insertion point.	Napsauta lohkoa ja valitse sitten sen lisäyspiste.
 	Close panel	Sulje paneeli
 	Close {panel}	Sulje {panel}
@@ -1755,7 +1755,7 @@ menu	View	Näytä
 	Top	Ylhäällä
 	Top center	Yläkeski
 	Trailing	Loppunollat
-	Turned off, CADCraft never offers an update on its own; Help ▸ Check for Updates… still looks.	Kun tämä on pois päältä, CADCraft ei koskaan tarjoa päivitystä itse; Ohje ▸ Tarkista päivitykset… tarkistaa silti.
+	Turned off, Lili CAD never offers an update on its own; Help ▸ Check for Updates… still looks.	Kun tämä on pois päältä, Lili CAD ei koskaan tarjoa päivitystä itse; Ohje ▸ Tarkista päivitykset… tarkistaa silti.
 	UCS	UCS
 	UCS Icon at Origin	UCS-kuvake origossa
 	Unnamed	Nimetön

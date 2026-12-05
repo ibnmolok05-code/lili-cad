@@ -58,7 +58,7 @@ pub fn tick(app: &mut CadApp, ctx: &egui::Context) {
     }
     rt.updater.tick(ctx);
     let outcome = match rt.updater.status() {
-        Status::UpToDate => Some(crate::tl!("CADCraft is up to date.")),
+        Status::UpToDate => Some(crate::tl!("Lili CAD is up to date.")),
         Status::Failed(_) => Some(crate::tl!("Could not check for updates.")),
         _ => None,
     };
@@ -176,7 +176,7 @@ mod tests {
         let release = craft_update::Release {
             tag: "v99.0.0".into(),
             version: None,
-            name: "CADCraft v99.0.0".into(),
+            name: "Lili CAD v99.0.0".into(),
             published_at: None,
             html_url: String::new(),
             notes: String::new(),

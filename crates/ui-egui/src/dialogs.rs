@@ -338,8 +338,8 @@ fn units(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
 fn about(ctx: &egui::Context, open: &mut bool) {
     let t = Tokens::get();
     let tab_id = egui::Id::unique("about_tab");
-    egui::Window::new(crate::tl!("About CADCraft"))
-        .id(egui::Id::unique("About CADCraft"))
+    egui::Window::new("About Lili CAD")
+        .id(egui::Id::unique("About Lili CAD"))
         .open(open)
         .default_size(vec2(820.0, 420.0))
         .collapsible(false)
