@@ -76,6 +76,7 @@ Headless column ([RFC-0052](https://github.com/storytold/craft-contrib/blob/main
 
 Paths and conventions:
 
+- `HASSAN-NOTES.md` at the repo root is the operator's own notes on this program, in Arabic, one entry per note with its status. Read it before starting work; when a new note arrives, add it there and commit it with the code.
 - No crate allows `unsafe` (`unsafe_code = "forbid"` in the workspace).
 - Attribution file: `ATTRIBUTION.md` (`cargo xtask assets`). Icons are drawn in `crates/ui-egui/src/icons.rs`, hatch patterns and linetypes are defined in `crates/doc/src/library.rs`, the drafting font is `crates/fonts/src/stroke.rs`. `docs/brand/` holds ArtCraft brand files under `docs/brand/LICENSE-brand.txt`.
 - Fonts: storytold/craft-fonts through the optional `CRAFT_FONTS_DIR` build input, embedded by `crates/fonts/build.rs`.
