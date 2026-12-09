@@ -12,7 +12,11 @@ concurrency:
 
 jobs:
   desktop:
-    timeout-minutes: 20
+    # Windows needs its own budget: on 10 December (run 48419366513) the Windows leg was still inside
+    # `cargo build --release -p cadcraft` when the job's own 20 minutes ran out and it was cancelled at
+    # 20m05s. Linux finished the same step well inside 20. The limit is per matrix leg, so 45 gives the
+    # Windows build room without making a hung run sit for an hour.
+    timeout-minutes: 45
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest]
