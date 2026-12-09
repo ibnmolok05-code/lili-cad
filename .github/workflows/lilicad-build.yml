@@ -1,7 +1,11 @@
 name: LiliCad build
 # macOS legs removed 2026-12-05: a hosted macOS minute costs ~10x a Linux one and the
 # account has no card until 1 January. See docs/family-ci.md in liliapps-hub.
-on: [workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
