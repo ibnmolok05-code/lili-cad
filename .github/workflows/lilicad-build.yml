@@ -33,7 +33,11 @@ jobs:
             target/release/cadcraft.exe
             target/release/cadcraft
   web:
-    timeout-minutes: 20
+    # The wasm leg has the same shape of problem: on 10 December (run 48423199813) `cargo install trunk
+    # --locked` took 7m19s and `trunk build --release` was still going 12m44s later when the 20 minutes
+    # ended, and the job was cancelled. It finished inside 20 in the run before, so it is the runner's
+    # speed that decides. 45 gives it the same room as the desktop build.
+    timeout-minutes: 45
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
