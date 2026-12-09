@@ -15,6 +15,13 @@ repository = "https://github.com/storytold/cadcraft"
 [workspace.dependencies]
 # internal
 cadcraft-geom = { path = "crates/geom" }
+cadcraft-kernel-link = { path = "crates/kernel-link" }
+# The shared Lili kernel, at the same pinned revision Lili3D, LiliBIM and LiliBuilding use.
+# Switching to a vendored copy or a submodule is this one line, not a code change:
+# see docs/kernel-link.md.
+lili-geom = { git = "https://github.com/ibnmolok05-code/lili-geom", rev = "fde1459ab7703a85c67d237f392a9407dcc66a75" }
+# The kernel's record types (Vec2, Plane, Region2), at the revision lili-geom pins.
+sketcore-record = { git = "https://github.com/tangency-labs/solidcore", rev = "f5e8e9a29e0c9b7cf6c4040a5bc8878382b3c62f", package = "solidcore-record" }
 # DXF tags: the shared reader and writer (moved from crates/dxf; craft-libs#791).
 craft-dxf = { git = "https://github.com/storytold/craft-libs", rev = "8678a11602697e0f2e39440dd3df2dc5d7d9a93e" }
 craft-dwg = { git = "https://github.com/storytold/craft-libs", rev = "8678a11602697e0f2e39440dd3df2dc5d7d9a93e" }

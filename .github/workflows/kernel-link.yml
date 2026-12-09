@@ -1,0 +1,24 @@
+name: Kernel link
+# The bridge from a drawing's curves to the shared kernel: its own tests, on every push and pull
+# request. Separate from lilicad-build.yml so a bridge change is checked in minutes, not by building
+# the whole app for three platforms.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: kernel-link-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build the link
+        run: cargo build -p cadcraft-kernel-link
+      - name: The drawing to kernel bridge, with the volume each shape must have
+        run: "cargo test -p cadcraft-kernel-link --test profile_link -- --nocapture"

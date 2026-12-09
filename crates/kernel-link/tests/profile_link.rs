@@ -1,0 +1,174 @@
+//! A drawing's curves, bridged to the kernel and swept: the volume and the face count each shape
+//! must have.
+//!
+//! Every profile here is drawn the way a drawing holds it, lines, arcs, a circle, an ellipse and a
+//! polyline, converted by this crate and handed to the kernel's own extrude and revolve. The
+//! expected numbers are the analytic ones, and the kernel's own `tests/profile_bridge.rs` checks the
+//! same shapes from hand-built `Curve2` values, so a disagreement here is the bridge's fault.
+//!
+//! Units are millimetres.
+
+use std::collections::HashMap;
+use std::f64::consts::{PI, TAU};
+
+use cadcraft_geom::{Arc, Circle, Ellipse, Line, Polyline, Segment, Spline, Vec2 as CadVec2};
+use cadcraft_kernel_link::{
+    DrawingCurve, LinkError, curves_from_drawing, region_from_drawing, regions_from_drawing,
+};
+use lili_geom::{Body, MeshTolerance, extrude, measure_mass, revolve};
+use sketcore_record::{Plane, Vec2};
+
+fn line(from: (f64, f64), to: (f64, f64)) -> DrawingCurve<'static> {
+    DrawingCurve::Segment(Segment::Line(Line::new(
+        CadVec2::new(from.0, from.1),
+        CadVec2::new(to.0, to.1),
+    )))
+}
+
+fn rectangle(x0: f64, y0: f64, x1: f64, y1: f64) -> Vec<DrawingCurve<'static>> {
+    vec![
+        line((x0, y0), (x1, y0)),
+        line((x1, y0), (x1, y1)),
+        line((x1, y1), (x0, y1)),
+        line((x0, y1), (x0, y0)),
+    ]
+}
+
+fn circle(center: (f64, f64), radius: f64) -> DrawingCurve<'static> {
+    DrawingCurve::Circle(Circle::new(CadVec2::new(center.0, center.1), radius))
+}
+
+fn one_body(bodies: Vec<Body>) -> Body {
+    assert_eq!(bodies.len(), 1, "one region must give one body");
+    bodies.into_iter().next().expect("one body")
+}
+
+fn open_edges(body: &Body) -> usize {
+    let mesh = body.mesh(&MeshTolerance { chord: 0.05, angle: None }).expect("meshed");
+    let key = |p: &sketcore_record::Vec3| {
+        ((p.x * 1e9).round() as i64, (p.y * 1e9).round() as i64, (p.z * 1e9).round() as i64)
+    };
+    let mut edges: HashMap<_, usize> = HashMap::new();
+    for triangle in &mesh.triangles {
+        for i in 0..3 {
+            let a = key(&mesh.positions[triangle[i] as usize]);
+            let b = key(&mesh.positions[triangle[(i + 1) % 3] as usize]);
+            *edges.entry(if a <= b { (a, b) } else { (b, a) }).or_insert(0) += 1;
+        }
+    }
+    edges.values().filter(|count| **count != 2).count()
+}
+
+fn check(name: &str, body: &Body, expected_volume: f64, expected_faces: Option<usize>) {
+    let volume = measure_mass(body).expect("measured").volume;
+    let faces = body.face_count();
+    let open = open_edges(body);
+    let error = (volume - expected_volume).abs() / expected_volume;
+    println!(
+        "{name}: volume={volume:.4} expected={expected_volume:.4} err={error:.2e} faces={faces} open_edges={open}"
+    );
+    assert!(error < 1e-9, "{name}: volume {volume:.6} != {expected_volume:.6}");
+    assert_eq!(open, 0, "{name}: the mesh has open edges");
+    if let Some(expected) = expected_faces {
+        assert_eq!(faces, expected, "{name}: face count");
+    }
+}
+
+#[test]
+fn a_drawn_rectangle_extruded() {
+    let region = region_from_drawing(&[rectangle(0.0, 0.0, 100.0, 60.0)]).expect("one region");
+    let body = one_body(extrude(&Plane::XY, &[region], 0.0, 25.0).expect("extruded"));
+    check("rectangle 100x60x25", &body, 100.0 * 60.0 * 25.0, Some(6));
+}
+
+#[test]
+fn a_drawn_plate_with_a_drawn_hole() {
+    // The island is drawn as a circle of its own, so the kernel has to make it a hole.
+    let loops = [rectangle(0.0, 0.0, 100.0, 60.0), vec![circle((50.0, 30.0), 10.0)]];
+    let region = region_from_drawing(&loops).expect("one region");
+    let body = one_body(extrude(&Plane::XY, &[region], 0.0, 20.0).expect("extruded"));
+    let expected = (100.0 * 60.0 - PI * 10.0 * 10.0) * 20.0;
+    check("plate 100x60x20 with a drawn r10 hole", &body, expected, Some(7));
+}
+
+#[test]
+fn a_drawn_circle_extruded_is_a_cylinder() {
+    let region = region_from_drawing(&[vec![circle((0.0, 0.0), 30.0)]]).expect("one region");
+    let body = one_body(extrude(&Plane::XY, &[region], 0.0, 50.0).expect("extruded"));
+    check("cylinder r30 h50", &body, PI * 30.0 * 30.0 * 50.0, Some(3));
+}
+
+#[test]
+fn a_drawn_ellipse_extruded() {
+    let ellipse = Ellipse::full(CadVec2::new(50.0, 50.0), CadVec2::new(40.0, 0.0), 0.5);
+    let region = region_from_drawing(&[vec![DrawingCurve::Ellipse(ellipse)]]).expect("one region");
+    let body = one_body(extrude(&Plane::XY, &[region], 0.0, 30.0).expect("extruded"));
+    check("ellipse 40x20 x30", &body, PI * 40.0 * 20.0 * 30.0, Some(6));
+}
+
+#[test]
+fn an_arc_drawn_the_other_way_keeps_its_direction() {
+    // A half disc: the diameter drawn left to right, then the arc that runs from its right end back
+    // to its left one through the top. A drawing stores that arc as the counter-clockwise one from
+    // PI to a full turn, read backwards.
+    let arc = Arc::new(CadVec2::ZERO, 20.0, PI, TAU);
+    let loops = [vec![
+        line((-20.0, 0.0), (20.0, 0.0)),
+        DrawingCurve::Segment(Segment::Arc { arc, ccw: false }),
+    ]];
+    let region = region_from_drawing(&loops).expect("one region");
+    let body = one_body(extrude(&Plane::XY, &[region], 0.0, 10.0).expect("extruded"));
+    check("half disc r20 x10", &body, PI * 20.0 * 20.0 / 2.0 * 10.0, Some(4));
+}
+
+#[test]
+fn a_drawn_half_disc_revolved_into_a_sphere() {
+    // The right half of a disc of radius 20, revolved about its diameter, which the sketch's y axis
+    // is.
+    let arc = Arc::new(CadVec2::ZERO, 20.0, -PI / 2.0, PI / 2.0);
+    let loops = [vec![
+        DrawingCurve::Segment(Segment::Arc { arc, ccw: true }),
+        line((0.0, 20.0), (0.0, -20.0)),
+    ]];
+    let region = region_from_drawing(&loops).expect("one region");
+    let body = one_body(revolve(&Plane::XY, &[region], Vec2::ZERO, Vec2::Y, TAU).expect("revolved"));
+    check("sphere r20 from a drawn half disc", &body, 4.0 / 3.0 * PI * 20.0 * 20.0 * 20.0, Some(1));
+}
+
+#[test]
+fn a_drawn_polyline_loop_extruded() {
+    let polyline = Polyline::from_points(
+        &[
+            CadVec2::new(0.0, 0.0),
+            CadVec2::new(100.0, 0.0),
+            CadVec2::new(100.0, 60.0),
+            CadVec2::new(0.0, 60.0),
+        ],
+        true,
+    );
+    let region =
+        region_from_drawing(&[vec![DrawingCurve::Polyline(&polyline)]]).expect("one region");
+    let body = one_body(extrude(&Plane::XY, &[region], 0.0, 25.0).expect("extruded"));
+    check("polyline rectangle 100x60x25", &body, 100.0 * 60.0 * 25.0, Some(6));
+}
+
+#[test]
+fn a_spline_is_refused_rather_than_sampled() {
+    let spline = Spline::from_fit_points(&[
+        CadVec2::new(0.0, 0.0),
+        CadVec2::new(10.0, 20.0),
+        CadVec2::new(20.0, -10.0),
+        CadVec2::new(30.0, 15.0),
+        CadVec2::new(40.0, 0.0),
+    ]);
+    let error =
+        curves_from_drawing(&DrawingCurve::Spline(&spline)).expect_err("a spline has no Curve2");
+    assert!(matches!(error, LinkError::SplineNotBridged), "got {error:?}");
+}
+
+#[test]
+fn an_open_loop_is_refused_and_the_refusal_travels() {
+    let loops = [vec![line((0.0, 0.0), (10.0, 0.0)), line((10.0, 0.0), (10.0, 10.0))]];
+    let error = regions_from_drawing(&loops).expect_err("an open loop is not a region");
+    assert!(matches!(error, LinkError::Kernel(_)), "got {error:?}");
+}

@@ -1,0 +1,15 @@
+[package]
+name = "cadcraft-kernel-link"
+description = "The bridge from a drawing's curves to the shared Lili kernel: lines, arcs, circles and ellipses as the kernel's Curve2, and the loops handed to it"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+cadcraft-geom = { workspace = true }
+lili-geom = { workspace = true }
+sketcore-record = { workspace = true }
+thiserror = { workspace = true }
