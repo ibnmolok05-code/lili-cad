@@ -16,7 +16,7 @@ exactness every number in the bridge rests on.
 `Cargo.toml`, `[workspace.dependencies]`:
 
 ```toml
-lili-geom = { git = "https://github.com/ibnmolok05-code/lili-geom", rev = "fde1459ab7703a85c67d237f392a9407dcc66a75" }
+lili-geom = { git = "https://github.com/ibnmolok05-code/lili-geom", tag = "v0.2.0" }
 ```
 
 The revision is pinned, never a branch, so the kernel cannot move under a build. Lili3D, LiliBIM and
