@@ -13,6 +13,7 @@ mod commands;
 mod convert;
 mod error;
 mod info;
+mod lilim;
 mod mcp;
 mod output;
 mod perf;
@@ -39,10 +40,28 @@ use run::run_cmds;
 use run::{fill_last, returned_handle};
 use sample::sample;
 
+/// The reader every `open` goes through: a `.lilim` is taken apart and its drawing read as DXF.
+fn read_any(b: &[u8], name: &str) -> std::result::Result<cadcraft_engine::doc::Drawing, String> {
+    if lilim::is_lilim(name) {
+        lilim::read(b, name)
+    } else {
+        cadcraft_io::read(b, name).map_err(|e| e.to_string())
+    }
+}
+
+/// The writer every save goes through: a `.lilim` is built from the drawing's own DXF.
+fn write_any(d: &cadcraft_engine::doc::Drawing, name: &str) -> std::result::Result<Vec<u8>, String> {
+    if lilim::is_lilim(name) {
+        lilim::write(d, name)
+    } else {
+        cadcraft_io::write(d, name).map_err(|e| e.to_string())
+    }
+}
+
 fn install_io() {
     cadcraft_engine::cmd::file::set_io(cadcraft_engine::cmd::file::IoHooks {
-        read: |b, name| cadcraft_io::read(b, name).map_err(|e| e.to_string()),
-        write: |d, name| cadcraft_io::write(d, name).map_err(|e| e.to_string()),
+        read: read_any,
+        write: write_any,
         plot: Some(|d, space, opts| cadcraft_io::plotter::plot(d, space, opts).map_err(|e| e.to_string())),
     });
     // The same writers, with what an image draws short of the drawing (dashed lines past the
@@ -78,6 +97,11 @@ fn unicode(path: &std::path::Path) -> Result<&str> {
 
 fn open(s: &mut Session, path: &std::path::Path) -> Result {
     s.execute("open", &json!({ "path": unicode(path)? }))?;
+    // What a `.lilim` open dropped or carried is said here, never kept to a log (section 5.2).
+    if let Some(report) = lilim::take_report() {
+        eprint!("{}", report.to_text());
+        eprintln!("lilim: {}", serde_json::to_string(&json!({ "app": "cad", "report": report })).unwrap_or_default());
+    }
     Ok(())
 }
 
@@ -139,6 +163,10 @@ where
     if let Err(e) = result {
         io.errln(format_args!("error: {e}"));
         code = 1;
+    }
+    // A `.lilim` that skipped an item exits 4, so a script cannot miss the loss.
+    if code == 0 {
+        code = lilim::last_exit_code();
     }
     io.finish();
     if io.stdout_failed() { 1 } else { code }

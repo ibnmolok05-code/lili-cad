@@ -30,6 +30,9 @@ pub(crate) enum CliError {
     /// An `--automation-*-root` that cannot be opened (missing, a file, a link that escapes).
     #[error("{0}")]
     AutomationRoots(String),
+    /// A `.lilim` that could not be built or read, in `lili-doc`'s words.
+    #[error("{0}")]
+    Lilim(String),
 }
 
 pub(crate) type Result<T = (), E = CliError> = std::result::Result<T, E>;
