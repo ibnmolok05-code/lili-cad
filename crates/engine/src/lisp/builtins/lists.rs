@@ -23,6 +23,11 @@ pub(super) fn null(a: &[Value]) -> R {
     Ok(Value::bool(a[0].is_nil()))
 }
 
+pub(super) fn stringp(a: &[Value]) -> R {
+    arity(a, 1, 1)?;
+    Ok(Value::bool(matches!(a[0], Value::Str(_))))
+}
+
 pub(super) fn type_of(a: &[Value]) -> R {
     arity(a, 1, 1)?;
     Ok(a[0].type_name().map(Value::sym).unwrap_or_default())

@@ -1127,6 +1127,13 @@ fn getvar_and_setvar_take_angle_variables_in_radians() {
 }
 
 #[test]
+fn stringp_is_a_predicate() {
+    let mut s = session();
+    assert_eq!(ok(&mut s, r#"(list (stringp "a") (stringp 'a) (stringp nil) (stringp 1) (stringp ""))"#), "(T nil nil nil T)");
+    assert_eq!(eval(&mut s, "(stringp)"), Err("too few arguments".into()));
+}
+
+#[test]
 fn appload_and_load() {
     let mut s = session();
     let r =
