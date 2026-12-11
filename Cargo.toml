@@ -14,7 +14,9 @@ repository = "https://github.com/storytold/cadcraft"
 
 [workspace.dependencies]
 # internal
-cadcraft-geom = { path = "crates/geom" }
+# The vector types, in their own public repository, so the app and the private text
+# layer below share one set of types instead of two incompatible copies.
+cadcraft-geom = { git = "https://github.com/ibnmolok05-code/cadcraft-geom", tag = "v0.21.0" }
 cadcraft-kernel-link = { path = "crates/kernel-link" }
 # The shared Lili kernel, at the same pinned revision Lili3D, LiliBIM and LiliBuilding use.
 # Switching to a vendored copy or a submodule is this one line, not a code change:
@@ -32,7 +34,11 @@ craft-nightly = { git = "https://github.com/storytold/craft-libs", rev = "8678a1
 cadcraft-color = { path = "crates/color" }
 cadcraft-doc = { path = "crates/doc" }
 cadcraft-constraints = { path = "crates/constraints" }
-cadcraft-fonts = { path = "crates/fonts" }
+# The Arabic text layer: bidi, shaping, line breaking, faces, metrics and MTEXT.
+# Private repository, taken here as a dependency; CI authenticates with
+# LILI_MODULE_TOKEN (see .github/workflows/lilicad-build.yml). Moved out of this
+# repository on 11 December 2026 with its history.
+cadcraft-fonts = { git = "https://github.com/ibnmolok05-code/lili-arabic-text", tag = "v0.1.0" }
 cadcraft-render = { path = "crates/render" }
 cadcraft-io = { path = "crates/io" }
 cadcraft-engine = { path = "crates/engine" }
