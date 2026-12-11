@@ -25,7 +25,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo build --release -p cadcraft
+      # The desktop binaries are 45 MB on Linux and 39 MB on Windows, and they were uploaded on
+      # every pull-request push: 52 artifacts reached 1.03 GB against the account's 0.5 GB of
+      # Actions storage on 11 December 2026, which failed every later upload. They are only
+      # needed when a build is handed over, so a pull request no longer keeps them.
       - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
         with:
           retention-days: 1
           name: lilicad-${{ matrix.os }}
@@ -81,6 +86,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          retention-days: 3
+          retention-days: 2
           name: lilicad-test-log-${{ matrix.os }}
           path: test-log.txt
