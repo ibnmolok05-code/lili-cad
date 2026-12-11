@@ -472,6 +472,7 @@ pub const NO_FILES: &[&str] = &[
     "table.break",
     "tolerance",
     "txt2mtxt",
+    "textstyle.font",
     "geomconstraint",
     "gccoincident",
     "gcperpendicular",
