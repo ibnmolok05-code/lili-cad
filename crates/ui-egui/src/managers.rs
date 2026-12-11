@@ -351,6 +351,20 @@ struct Style {
     fields: Vec<Field>,
 }
 
+/// The fonts the Text Style dialog offers for a drawing's text: the drafting stroke font the
+/// program draws by default and the two Arabic faces it bundles (registered at start-up by
+/// `cadcraft_fonts::bundled::register`). A style whose font is none of these keeps its own name
+/// at the top of the list, so opening the dialog never changes a style it only shows.
+fn font_choices(current: &str) -> std::sync::Arc<[String]> {
+    let mut names: Vec<String> = vec![current.to_string()];
+    for name in ["Lili CAD Stroke", "Cairo", "Noto Naskh Arabic"] {
+        if !names.iter().any(|n| n.eq_ignore_ascii_case(name)) {
+            names.push(name.to_string());
+        }
+    }
+    names.into()
+}
+
 fn text_style(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
     let Ok(d) = app.session.doc() else {
         no_drawing(ctx, "Text Style", open);
@@ -362,6 +376,7 @@ fn text_style(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action 
         .map(|s| Style {
             name: s.name.clone(),
             fields: vec![
+                Field::Choice("font", "Font", s.font.clone(), font_choices(&s.font)),
                 Field::Num("height", "Height (0 = ask)", s.height, NumRule::NonNegative),
                 Field::Num("widthFactor", "Width factor", s.width_factor, NumRule::Positive),
                 Field::Bool("backwards", "Backwards", s.backwards),

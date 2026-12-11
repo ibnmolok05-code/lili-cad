@@ -62,3 +62,25 @@ jobs:
           retention-days: 1
           name: lilicad-web-screenshot
           path: web-screenshot.png
+
+  test:
+    # The workspace test suite. Linux first because it is the cheapest runner; Windows because the
+    # public repo's point is free Windows runners and the program ships there. --no-fail-fast so one
+    # failing crate still reports every other crate's counts in the same log.
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: cargo test --workspace
+        shell: bash
+        run: cargo test --workspace --no-fail-fast 2>&1 | tee test-log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          retention-days: 3
+          name: lilicad-test-log-${{ matrix.os }}
+          path: test-log.txt

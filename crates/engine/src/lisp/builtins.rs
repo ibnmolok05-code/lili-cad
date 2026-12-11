@@ -60,7 +60,7 @@ use functions::{
 };
 use geometry::{angle, distance, inters, polar};
 use lists::{
-    acad_strlsort, append, assoc, atom, cons, consp, cxr, eq_fn, equal_fn, last, length, list, listp, member, nth, null, reverse, subst, type_of,
+    acad_strlsort, append, assoc, atom, cons, consp, cxr, eq_fn, equal_fn, stringp, last, length, list, listp, member, nth, null, reverse, subst, type_of,
     vl_list_length, vl_position, vl_remove,
 };
 use numbers::{
@@ -127,6 +127,7 @@ static BUILTINS: &[Builtin] = &[
     pure!("NUMBERP", numberp),
     pure!("ATOM", atom),
     pure!("LISTP", listp),
+    pure!("STRINGP", stringp),
     pure!("VL-CONSP", consp),
     pure!("NULL", null),
     pure!("NOT", null),
