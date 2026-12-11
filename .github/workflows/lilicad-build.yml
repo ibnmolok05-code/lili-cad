@@ -21,9 +21,19 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    env:
+      # Fetch git dependencies with the git binary, which is what reads the
+      # credential rewrite below.
+      CARGO_NET_GIT_FETCH_WITH_CLI: "true"
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - name: Authorize the private text layer
+        # cadcraft-fonts comes from ibnmolok05-code/lili-arabic-text, which is private
+        # while this repository is public. Only that one URL is rewritten, so the public
+        # dependencies (storytold/craft-libs, ibnmolok05-code/lili-geom,
+        # tangency-labs/solidcore, cadcraft-geom) keep fetching anonymously.
+        run: git config --global url."https://x-access-token:${{ secrets.LILI_MODULE_TOKEN }}@github.com/ibnmolok05-code/lili-arabic-text".insteadOf "https://github.com/ibnmolok05-code/lili-arabic-text"
       - run: cargo build --release -p cadcraft
       - uses: actions/upload-artifact@v4
         with:
@@ -39,11 +49,19 @@ jobs:
     # speed that decides. 45 gives it the same room as the desktop build.
     timeout-minutes: 45
     runs-on: ubuntu-latest
+    env:
+      CARGO_NET_GIT_FETCH_WITH_CLI: "true"
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
+      - name: Authorize the private text layer
+        # cadcraft-fonts comes from ibnmolok05-code/lili-arabic-text, which is private
+        # while this repository is public. Only that one URL is rewritten, so the public
+        # dependencies (storytold/craft-libs, ibnmolok05-code/lili-geom,
+        # tangency-labs/solidcore, cadcraft-geom) keep fetching anonymously.
+        run: git config --global url."https://x-access-token:${{ secrets.LILI_MODULE_TOKEN }}@github.com/ibnmolok05-code/lili-arabic-text".insteadOf "https://github.com/ibnmolok05-code/lili-arabic-text"
       - run: cargo install trunk --locked
       - run: cd apps/cadcraft-web && trunk build --release
       - uses: actions/upload-artifact@v4
