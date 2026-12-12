@@ -1049,3 +1049,28 @@ fn default_fonts_cover_finnish_letters_and_quotes() {
         }
     });
 }
+
+/// A command's message carries the English sentence it is written in and the values it fills, so a
+/// sentence the Arabic catalog knows comes out Arabic with its values in place, and a sentence
+/// nobody has translated comes out in English rather than disappearing.
+#[test]
+fn a_message_key_is_translated_or_falls_back_to_english() {
+    let english = "Object {handle} was left as it was: the kernel has no region there ({reason}). A region is one closed boundary that does not cross itself, so close the gap or remove the crossing, then run REGION again.";
+    let values = [("handle", "2A".to_string()), ("reason", "loop 0 crosses itself".to_string())];
+
+    // Translated: the Arabic template, with the values where that language puts them.
+    let before = CURRENT.with(Cell::get);
+    CURRENT.with(|l| l.set("ar"));
+    let arabic = format(english, &values);
+    assert_ne!(arabic, english, "the Arabic catalog must carry the sentence");
+    assert!(arabic.contains("2A") && arabic.contains("loop 0 crosses itself"), "the values are filled in: {arabic}");
+    assert!(!arabic.contains('{'), "no placeholder is left unfilled: {arabic}");
+
+    // Untranslated: the English sentence with its values, so nothing disappears.
+    CURRENT.with(|l| l.set("en"));
+    assert_eq!(
+        format(english, &values),
+        "Object 2A was left as it was: the kernel has no region there (loop 0 crosses itself). A region is one closed boundary that does not cross itself, so close the gap or remove the crossing, then run REGION again."
+    );
+    CURRENT.with(|l| l.set(before));
+}

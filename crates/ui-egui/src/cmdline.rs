@@ -583,7 +583,20 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui, canvas: Rect) {
     history(app, ui, canvas, bar);
     // History lines above the bar (the expanded window replaces them).
     let n = if app.cmd.expanded { 0 } else { visible_lines(app, canvas, bar) };
-    let lines: Vec<String> = app.session.log.iter().rev().take(n).rev().cloned().collect();
+    // Each line in the language the person chose: a line that carries a key is translated and its
+    // values put where that language puts them, and a plain line is looked up as the sentence it is.
+    let start = app.session.log.len().saturating_sub(n);
+    let lines: Vec<String> = app
+        .session
+        .log
+        .iter()
+        .enumerate()
+        .skip(start)
+        .map(|(i, english)| match app.session.key_of(i) {
+            Some((key, values)) => crate::i18n::format(key, values),
+            None => crate::i18n::format(english, &[]),
+        })
+        .collect();
     if !lines.is_empty() {
         let lh = 16.0;
         let hr = Rect::from_min_size(pos2(bar.left(), bar.top() - lh * lines.len() as f32 - 4.0), vec2(w, lh * lines.len() as f32 + 2.0));
@@ -832,10 +845,14 @@ fn history_window(app: &CadApp, ui: &mut egui::Ui, r: Rect) {
         LINE_H,
         log.len(),
         |ui, rows| {
-            for l in log.get(rows).into_iter().flatten() {
+            for (i, english) in log.iter().enumerate().skip(rows.start).take(rows.len()) {
                 let (row, _) = ui.allocate_exact_size(vec2(ui.available_width(), LINE_H), Sense::hover());
                 let p = ui.painter().with_clip_rect(row.intersect(ui.clip_rect()));
-                p.text(pos2(row.left(), row.center().y), egui::Align2::LEFT_CENTER, l, crate::theme::small(), t.text_dim);
+                let text = match app.session.key_of(i) {
+                    Some((key, values)) => crate::i18n::format(key, values),
+                    None => crate::i18n::format(english, &[]),
+                };
+                p.text(pos2(row.left(), row.center().y), egui::Align2::LEFT_CENTER, &text, crate::theme::small(), t.text_dim);
             }
         },
     );
