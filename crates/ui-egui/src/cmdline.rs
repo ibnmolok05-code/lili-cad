@@ -593,7 +593,10 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui, canvas: Rect) {
         .enumerate()
         .skip(start)
         .map(|(i, english)| match app.session.key_of(i) {
-            Some((key, values)) => crate::i18n::format(key, values),
+            Some((key, values)) => {
+                let pairs: Vec<(&str, String)> = values.iter().map(|(n, v)| (n.as_str(), v.clone())).collect();
+                crate::i18n::format(key, &pairs)
+            }
             None => crate::i18n::format(english, &[]),
         })
         .collect();
@@ -849,7 +852,10 @@ fn history_window(app: &CadApp, ui: &mut egui::Ui, r: Rect) {
                 let (row, _) = ui.allocate_exact_size(vec2(ui.available_width(), LINE_H), Sense::hover());
                 let p = ui.painter().with_clip_rect(row.intersect(ui.clip_rect()));
                 let text = match app.session.key_of(i) {
-                    Some((key, values)) => crate::i18n::format(key, values),
+                    Some((key, values)) => {
+                        let pairs: Vec<(&str, String)> = values.iter().map(|(n, v)| (n.as_str(), v.clone())).collect();
+                        crate::i18n::format(key, &pairs)
+                    }
                     None => crate::i18n::format(english, &[]),
                 };
                 p.text(pos2(row.left(), row.center().y), egui::Align2::LEFT_CENTER, &text, crate::theme::small(), t.text_dim);

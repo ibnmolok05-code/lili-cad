@@ -992,9 +992,7 @@ fn text_command(id: &str, mac: bool) -> Option<TextCommand> {
 pub fn run_transparent(app: &mut CadApp, id: &str) {
     match app.session.execute(id, &json!({})) {
         Ok(v) => {
-            if let Some(m) = v.get("message").and_then(Value::as_str) {
-                app.session.echo(m.to_string());
-            }
+            app.session.echo_result(&v);
         }
         Err(_) => {
             let _ = app.run(id, json!({}));
@@ -1127,8 +1125,8 @@ pub fn shortcuts(app: &mut CadApp, ctx: &egui::Context) {
         }
         // ISOPLANE (F5, Ctrl+E) switches the plane without cancelling the active command.
         if id == "isoplane" {
-            if let Some(m) = app.session.execute(id, &json!({})).ok().and_then(|v| v.get("message").and_then(Value::as_str).map(str::to_string)) {
-                app.session.echo(m);
+            if let Ok(v) = app.session.execute(id, &json!({})) {
+                app.session.echo_result(&v);
             }
             continue;
         }

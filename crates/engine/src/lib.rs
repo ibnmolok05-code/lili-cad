@@ -56,7 +56,7 @@ use serde_json::Value;
 pub use array_live::{ArrayLive, ArrayLiveKind};
 pub use cadcraft_doc as doc;
 mod msg;
-pub use msg::{KeyedLine, Message};
+pub use msg::{KeyedLine, Message, message_json, messages_json};
 pub use cadcraft_fonts as fonts;
 pub use cadcraft_geom as geom;
 pub use cadcraft_render as render;
@@ -389,8 +389,55 @@ impl Session {
     /// The lines echoed since `mark` ([`Session::log_mark`]) that the history still holds: all of
     /// them, or the last ones when the history was trimmed past the first.
     /// The key and values behind line `index` of the log, when that line carries one.
-    pub fn key_of(&self, index: usize) -> Option<(&str, &[(&'static str, String)])> {
+    pub fn key_of(&self, index: usize) -> Option<(&str, &[(String, String)])> {
         self.keys.get(index).and_then(Option::as_ref).map(|k| (k.key.as_str(), k.values.as_slice()))
+    }
+
+    /// Show a command result's `message`: in the person's language when the result carries
+    /// `messageKey` and `messageArgs` beside it, and exactly as it reads today when it does not. A
+    /// message that is several lines keeps the line-by-line echo it always had, because one key
+    /// cannot carry lines that each fill different values.
+    pub fn echo_result(&mut self, result: &serde_json::Value) {
+        let Some(english) = result.get("message").and_then(serde_json::Value::as_str) else { return };
+        // A result of several lines carries one key and its values per line, in the order the lines
+        // are written, so the history reads the same as it does in English.
+        if let Some(lines) = result.get("messageKeys").and_then(serde_json::Value::as_array) {
+            for line in lines {
+                let Some(key) = line.get("key").and_then(serde_json::Value::as_str) else { continue };
+                let mut message = Message::new(key);
+                if let Some(object) = line.get("args").and_then(serde_json::Value::as_object) {
+                    for (name, value) in object {
+                        let text = match value {
+                            serde_json::Value::String(s) => s.clone(),
+                            other => other.to_string(),
+                        };
+                        message = message.with(name.clone(), text);
+                    }
+                }
+                self.echo_message(message);
+            }
+            return;
+        }
+        match (result.get("messageKey").and_then(serde_json::Value::as_str), result.get("messageArgs")) {
+            (Some(key), args) if !english.contains('\n') => {
+                let mut message = Message::new(key);
+                if let Some(object) = args.and_then(serde_json::Value::as_object) {
+                    for (name, value) in object {
+                        let text = match value {
+                            serde_json::Value::String(s) => s.clone(),
+                            other => other.to_string(),
+                        };
+                        message = message.with(name.clone(), text);
+                    }
+                }
+                self.echo_message(message);
+            }
+            _ => {
+                for line in english.lines() {
+                    self.echo(line.to_string());
+                }
+            }
+        }
     }
 
     pub fn log_since(&self, mark: u64) -> &[String] {

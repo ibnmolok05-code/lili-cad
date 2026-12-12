@@ -690,12 +690,8 @@ impl CadApp {
             _ => error.to_string(),
         });
         self.sync_bars();
-        if let Ok(v) = &r
-            && let Some(m) = v.get("message").and_then(Value::as_str)
-        {
-            for l in m.lines() {
-                self.session.echo(l.to_string());
-            }
+        if let Ok(v) = &r {
+            self.session.echo_result(v);
         }
         if let Err(e) = &r {
             self.session.echo(e.clone());
