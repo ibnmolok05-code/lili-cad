@@ -11,9 +11,10 @@
 use std::collections::HashMap;
 use std::f64::consts::{PI, TAU};
 
-use cadcraft_geom::{Arc, Circle, Ellipse, Line, Polyline, Segment, Spline, Vec2 as CadVec2};
+use cadcraft_geom::{Arc, Circle, Ellipse, Line, PolyVertex, Polyline, Segment, Spline, Vec2 as CadVec2};
 use cadcraft_kernel_link::{
-    DrawingCurve, LinkError, area_from_drawing, curves_from_drawing, region_from_drawing, regions_from_drawing,
+    DrawingCurve, LinkError, area_from_drawing, circle_area, curves_from_drawing, loop_area_from_polyline, region_from_drawing,
+    regions_from_drawing,
 };
 use lili_geom::{Body, MeshTolerance, extrude, measure_mass, revolve};
 use sketcore_record::{Plane, Vec2};
@@ -193,4 +194,49 @@ fn the_kernel_area_matches_the_app_area() {
     let hole = rectangle(25.0, 25.0, 75.0, 75.0);
     let kernel = area_from_drawing(&[outer, hole]).expect("bridged").expect("measured");
     assert!((kernel - (10_000.0 - 2_500.0)).abs() < 1e-9, "island: kernel {kernel}");
+}
+
+/// A polyline through `points`, each vertex carrying its bulge (tan θ/4, positive counter-clockwise).
+fn bulged(points: &[(f64, f64)], bulges: &[f64]) -> Polyline {
+    let vertices =
+        points.iter().zip(bulges).map(|(&(x, y), &bulge)| PolyVertex { p: CadVec2::new(x, y), bulge, ..PolyVertex::default() }).collect();
+    Polyline { vertices, closed: true }
+}
+
+/// A closed polyline's area and a circle's, measured by the kernel and by the app's own exact
+/// integral: the two numbers `cadcraft_doc::measure` puts on the same shape are the same number.
+///
+/// This is the comparison the app's AREA, props, LIST facts, properties panel and quick properties
+/// are switched onto. It runs here, in the job that runs on every push, because the app's own test
+/// binary is not built by CI today.
+#[test]
+fn the_kernel_measures_a_bulged_polyline_like_the_app() {
+    let cases: Vec<(&str, Polyline, f64)> = vec![
+        ("rectangle 100x60", bulged(&[(0.0, 0.0), (100.0, 0.0), (100.0, 60.0), (0.0, 60.0)], &[0.0; 4]), 6_000.0),
+        // A circle drawn as two vertices, each a half-circle bulge: radius 50.
+        ("circle from bulges r=50", bulged(&[(-50.0, 0.0), (50.0, 0.0)], &[1.0, 1.0]), PI * 50.0 * 50.0),
+        // A stadium: a 100 x 50 body with a half-circle end on each side, r = 25.
+        ("stadium 100x50", bulged(&[(0.0, 25.0), (100.0, 25.0), (100.0, -25.0), (0.0, -25.0)], &[0.0, -1.0, 0.0, -1.0]), 5_000.0 + PI * 625.0),
+    ];
+    for (name, polyline, exact) in cases {
+        let kernel = loop_area_from_polyline(&polyline).expect("measured").abs();
+        let app = polyline.area().abs();
+        println!("{name}: kernel={kernel:.9} app={app:.9} exact={exact:.9}");
+        assert!((kernel - app).abs() < 1e-9 * exact.max(1.0), "{name}: kernel {kernel}, app {app}");
+        assert!((kernel - exact).abs() < 1e-9 * exact.max(1.0), "{name}: kernel {kernel}, exact {exact}");
+    }
+
+    // The sign is the drawing's: the same ring the other way round signs the other way, both sides.
+    let ccw = bulged(&[(0.0, 0.0), (100.0, 0.0), (100.0, 60.0), (0.0, 60.0)], &[0.0; 4]);
+    let cw = bulged(&[(0.0, 60.0), (100.0, 60.0), (100.0, 0.0), (0.0, 0.0)], &[0.0; 4]);
+    let (a, b) = (loop_area_from_polyline(&ccw).expect("measured"), loop_area_from_polyline(&cw).expect("measured"));
+    assert!(a > 0.0 && b < 0.0, "kernel signs: {a}, {b}");
+    assert!((a + b).abs() < 1e-9, "the two directions do not cancel: {a} {b}");
+
+    // A circle: the kernel's own full arc against the same circle drawn as two bulges.
+    let kernel = circle_area(&Circle { center: CadVec2::new(120.0, -40.0), radius: 50.0 }).expect("measured");
+    let drawn = loop_area_from_polyline(&bulged(&[(70.0, -40.0), (170.0, -40.0)], &[1.0, 1.0])).expect("measured").abs();
+    println!("circle r=50: kernel={kernel:.9} bulge-loop={drawn:.9} exact={:.9}", PI * 2_500.0);
+    assert!((kernel - PI * 2_500.0).abs() < 1e-6, "circle: {kernel}");
+    assert!((kernel - drawn).abs() < 1e-9, "circle {kernel} against the bulge loop {drawn}");
 }
