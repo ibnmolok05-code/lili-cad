@@ -460,11 +460,14 @@ fn run_area(s: &mut Session, p: &Value) -> Result<Value> {
     }
     s.area = a;
     s.perimeter = per;
-    Ok(json!({ "area": a, "perimeter": per, "message": area_text(s, a, per) }))
-}
-
-fn area_text(s: &Session, a: f64, per: f64) -> String {
-    format!("Area = {}, Perimeter = {}", fmt_d(s, a), fmt_d(s, per))
+    let message =
+        crate::Message::new("Area = {area}, Perimeter = {perimeter}").with("area", fmt_d(s, a)).with("perimeter", fmt_d(s, per));
+    let mut out = crate::message_json(&message);
+    if let Some(o) = out.as_object_mut() {
+        o.insert("area".into(), json!(a));
+        o.insert("perimeter".into(), json!(per));
+    }
+    Ok(out)
 }
 
 /// MEASUREGEOM's Volume option: the area of a polygon of three or more points, or of a 2D object
@@ -1203,7 +1206,7 @@ impl AreaM {
             s.echo(format!("The {what} is too large."));
             return if self.mode == AreaMode::Single { Step::Done } else { Step::Continue };
         }
-        s.echo(area_text(s, a, per));
+        s.echo_message(crate::Message::new("Area = {area}, Perimeter = {perimeter}").with("area", fmt_d(s, a)).with("perimeter", fmt_d(s, per)));
         // AREA: this area, or in Add and Subtract mode the running total; PERIMETER: this area's.
         s.perimeter = per;
         if self.mode == AreaMode::Single {

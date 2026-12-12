@@ -1970,3 +1970,46 @@ fn additional_tools_keeps_compatible_command_ids() {
         assert!(!command.menu.contains(&"Express Tools"));
     }
 }
+
+/// The proof that a keyed message changes nothing a person reads in English: the same reply, once
+/// with the key and values beside its `message` and once as a plain string, puts the same lines in
+/// the history. The only difference is that the keyed line can be shown in another language.
+#[test]
+fn a_keyed_result_echoes_the_same_english_as_a_plain_one() {
+    let keyed = message_json(&Message::new("Area = {area}, Perimeter = {perimeter}").with("area", "10.0000").with("perimeter", "14.0000"));
+    let plain = json!({ "message": "Area = 10.0000, Perimeter = 14.0000" });
+    let (mut a, mut b) = (Session::empty(), Session::empty());
+    a.echo_result(&keyed);
+    b.echo_result(&plain);
+    assert_eq!(a.log, b.log, "the English a person reads is the same");
+    assert_eq!(a.log, vec!["Area = 10.0000, Perimeter = 14.0000".to_string()]);
+    assert!(a.key_of(0).is_some(), "the keyed line keeps its key and values");
+    assert!(b.key_of(0).is_none(), "a plain line has nothing to translate");
+}
+
+/// The same proof for a reply of several lines, which carries one key per line: the lines and their
+/// order are the ones the English has.
+#[test]
+fn a_multi_line_result_keeps_its_lines_and_each_line_its_key() {
+    let lines = [
+        Message::new("{count} Region(s) created.").with("count", 1),
+        Message::new("Object {handle} was left as it was ({reason}).").with("handle", "2A").with("reason", "loop 0 crosses itself"),
+    ];
+    let keyed = messages_json(&lines);
+    let plain = json!({ "message": "1 Region(s) created.\nObject 2A was left as it was (loop 0 crosses itself)." });
+    let (mut a, mut b) = (Session::empty(), Session::empty());
+    a.echo_result(&keyed);
+    b.echo_result(&plain);
+    assert_eq!(a.log, b.log, "line for line, in the same order");
+    assert_eq!(a.log.len(), 2);
+    assert!(a.key_of(0).is_some() && a.key_of(1).is_some(), "each line carries its own key");
+    assert_eq!(a.key_of(1).map(|(key, _)| key), Some("Object {handle} was left as it was ({reason})."));
+}
+
+/// A result with no `message` echoes nothing, which is what the window did before.
+#[test]
+fn a_result_without_a_message_echoes_nothing() {
+    let mut s = Session::empty();
+    s.echo_result(&json!({ "area": 6000.0 }));
+    assert!(s.log.is_empty());
+}

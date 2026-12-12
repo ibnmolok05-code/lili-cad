@@ -623,13 +623,23 @@ fn run_region(s: &mut Session, p: &Value) -> Result<Value> {
     }
     // The object is left as it was, and the message says which one, why the kernel has no region
     // there, and what a person can do about it: a refusal with no way forward is a dead end.
-    let mut message = format!("{n} Region(s) created.");
+    // One message per line: the count, then one for each object the kernel refused, which names the
+    // object, says why the kernel has no region there, and says what a person can do about it. The
+    // English is the same text in the same order as before; each line now carries its own key.
+    let mut lines = vec![crate::Message::new("{count} Region(s) created.").with("count", n)];
     for (handle, reason) in &refused {
-        message.push_str(&format!(
-            "\nObject {handle} was left as it was: the kernel has no region there ({reason}). A region is one closed boundary that does not cross itself, so close the gap or remove the crossing, then run REGION again."
-        ));
+        lines.push(
+            crate::Message::new("Object {handle} was left as it was: the kernel has no region there ({reason}). A region is one closed boundary that does not cross itself, so close the gap or remove the crossing, then run REGION again.")
+                .with("handle", handle.as_str())
+                .with("reason", reason.as_str()),
+        );
     }
-    Ok(json!({ "message": message, "created": n, "refused": refused.len() }))
+    let mut out = crate::messages_json(&lines);
+    if let Some(o) = out.as_object_mut() {
+        o.insert("created".into(), json!(n));
+        o.insert("refused".into(), json!(refused.len()));
+    }
+    Ok(out)
 }
 
 /// Whether the upper-case `name` is a pattern: a standard one or a loaded one.

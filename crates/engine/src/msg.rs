@@ -13,7 +13,7 @@ use std::fmt::Display;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KeyedLine {
     pub key: String,
-    pub values: Vec<(&'static str, String)>,
+    pub values: Vec<(String, String)>,
 }
 
 /// One line of the command history.
@@ -21,7 +21,7 @@ pub struct KeyedLine {
 pub struct Message {
     /// The English sentence, with the same `{name}` placeholders a translation writes.
     english: String,
-    values: Vec<(&'static str, String)>,
+    values: Vec<(String, String)>,
 }
 
 impl Message {
@@ -36,10 +36,12 @@ impl Message {
         Message::new(english)
     }
 
-    /// A value the sentence fills in, by the name its template writes in braces.
+    /// A value the sentence fills in, by the name its template writes in braces. The name is owned so
+    /// a command that builds a message from a result's JSON arguments can use names it only knows at
+    /// run time; a literal `&str` still works, which is every call site in the engine.
     #[must_use]
-    pub fn with(mut self, name: &'static str, value: impl Display) -> Message {
-        self.values.push((name, value.to_string()));
+    pub fn with(mut self, name: impl Into<String>, value: impl Display) -> Message {
+        self.values.push((name.into(), value.to_string()));
         self
     }
 
@@ -49,8 +51,13 @@ impl Message {
     }
 
     /// The values, by name, for a caller that translates on its own side (the window does).
-    pub fn values(&self) -> &[(&'static str, String)] {
+    pub fn values(&self) -> &[(String, String)] {
         &self.values
+    }
+
+    /// The values as the object a command's result carries, so a consumer can rebuild the message.
+    pub fn args_json(&self) -> serde_json::Value {
+        serde_json::Value::Object(self.values.iter().map(|(n, v)| (n.clone(), serde_json::Value::String(v.clone()))).collect())
     }
 
     /// The key and values to keep beside the English line, or `None` when there is nothing to fill
@@ -75,7 +82,7 @@ impl Message {
 
 /// `template` with each `{name}` replaced by its value. A brace with no value stays as written, and
 /// an inserted value is never looked up again, so a name containing braces survives.
-fn fill(template: &str, values: &[(&'static str, String)]) -> String {
+fn fill(template: &str, values: &[(String, String)]) -> String {
     let mut out = String::with_capacity(template.len());
     let mut rest = template;
     while let Some((before, tail)) = rest.split_once('{') {
@@ -85,7 +92,7 @@ fn fill(template: &str, values: &[(&'static str, String)]) -> String {
             rest = tail;
             break;
         };
-        match values.iter().find(|(n, _)| *n == name) {
+        match values.iter().find(|(n, _)| n == name) {
             Some((_, value)) => out.push_str(value),
             None => {
                 out.push('{');
@@ -97,6 +104,27 @@ fn fill(template: &str, values: &[(&'static str, String)]) -> String {
     }
     out.push_str(rest);
     out
+}
+
+/// A command's reply, carrying the English `message` it has always carried and, beside it, the key
+/// and values it was built from, so the window can show the same line in the person's language. Both
+/// come from the one [`Message`], so the English a consumer reads cannot drift from the key.
+pub fn message_json(m: &Message) -> serde_json::Value {
+    serde_json::json!({
+        "message": m.text(),
+        "messageKey": m.lookup_key(),
+        "messageArgs": m.args_json(),
+    })
+}
+
+/// A command's reply for a message of several lines, one [`Message`] per line: the English joined
+/// with newlines exactly as it reads today, and the key and values of each line beside it. A result
+/// that is several lines cannot carry one key, because each line fills its own values.
+pub fn messages_json(messages: &[Message]) -> serde_json::Value {
+    let english: Vec<String> = messages.iter().map(Message::text).collect();
+    let keys: Vec<serde_json::Value> =
+        messages.iter().map(|m| serde_json::json!({ "key": m.lookup_key(), "args": m.args_json() })).collect();
+    serde_json::json!({ "message": english.join("\n"), "messageKeys": keys })
 }
 
 #[cfg(test)]
