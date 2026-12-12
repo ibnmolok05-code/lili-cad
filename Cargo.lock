@@ -815,6 +815,7 @@ version = "0.21.0"
 dependencies = [
  "cadcraft-color",
  "cadcraft-geom",
+ "cadcraft-kernel-link",
  "craft-dxf",
  "serde",
  "serde_json",

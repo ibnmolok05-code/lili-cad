@@ -145,7 +145,7 @@ pub(super) fn entity_props(d: &cadcraft_doc::Drawing, e: &cadcraft_doc::Entity) 
             EntityKind::Circle(c) => {
                 o.insert("diameter".into(), json!(c.radius * 2.0));
                 o.insert("circumference".into(), json!(c.radius * cadcraft_geom::TAU));
-                o.insert("area".into(), json!(c.radius * c.radius * cadcraft_geom::PI));
+                o.insert("area".into(), json!(cadcraft_doc::measure::circle_area(&cadcraft_geom::Circle { center: c.center.xy(), radius: c.radius })));
             }
             EntityKind::Arc(a) => {
                 o.insert("arcLength".into(), json!(a.radius * cadcraft_geom::ccw_sweep(a.start, a.end)));
@@ -155,7 +155,7 @@ pub(super) fn entity_props(d: &cadcraft_doc::Drawing, e: &cadcraft_doc::Entity) 
                 let pl = cadcraft_geom::Polyline { vertices: p.vertices.clone(), closed: p.closed };
                 o.insert("length".into(), json!(pl.len()));
                 if p.closed {
-                    o.insert("area".into(), json!(pl.area().abs()));
+                    o.insert("area".into(), json!(cadcraft_doc::measure::polyline_area(&pl).abs()));
                 }
             }
             _ => {}

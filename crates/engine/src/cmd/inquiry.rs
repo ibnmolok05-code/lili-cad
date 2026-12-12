@@ -514,12 +514,15 @@ pub(super) fn object_area(s: &Session, h: Handle) -> Result<(f64, f64)> {
     let d = s.doc()?;
     let e = d.entity(h).ok_or_else(|| bad("area", "no such object"))?;
     Ok(match &e.kind {
-        EntityKind::Circle(c) => (c.radius * c.radius * cadcraft_geom::PI, c.radius * cadcraft_geom::TAU),
+        EntityKind::Circle(c) => {
+            let area = cadcraft_doc::measure::circle_area(&cadcraft_geom::Circle { center: c.center.xy(), radius: c.radius });
+            (area.abs(), c.radius * cadcraft_geom::TAU)
+        }
         EntityKind::LwPolyline(pl) => {
             // An open polyline is measured as if closed for the area, but its perimeter is its own length (AutoCAD's AREA help).
             let g = Polyline { vertices: pl.vertices.clone(), closed: true };
             let drawn = Polyline { vertices: pl.vertices.clone(), closed: pl.closed };
-            (g.area().abs(), drawn.len())
+            (cadcraft_doc::measure::polyline_area(&g).abs(), drawn.len())
         }
         EntityKind::Ellipse(el) => {
             let arc = cadcraft_geom::Ellipse { center: el.center.xy(), major: el.major.xy(), ratio: el.ratio, start: el.start, end: el.end };
@@ -530,7 +533,7 @@ pub(super) fn object_area(s: &Session, h: Handle) -> Result<(f64, f64)> {
             let b = a * el.ratio;
             // The perimeter integrated around the ellipse, not a closed-form estimate (those
             // fall short as the ellipse flattens: 0.3% on a 100:1 one).
-            (cadcraft_geom::PI * a * b, arc.arc_length_from(0.0, cadcraft_geom::TAU))
+            (cadcraft_doc::measure::ellipse_area(a, b), arc.arc_length_from(0.0, cadcraft_geom::TAU))
         }
         EntityKind::Hatch(hh) => {
             // Odd parity, as drawn: a loop nested inside an odd number of other loops is an unfilled

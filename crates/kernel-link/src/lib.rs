@@ -36,7 +36,7 @@
 
 use cadcraft_geom::{Arc, Circle, Ellipse, Line, Polyline, Segment, Spline, Vec2 as CadVec2};
 use lili_geom::{Curve2, KernelError};
-use sketcore_record::{Region2, Vec2};
+use sketcore_record::{Loop2, Region2, Seg2, Vec2};
 
 /// One drawn curve, as a drawing holds it.
 #[derive(Clone, Copy, Debug)]
@@ -163,6 +163,40 @@ pub fn area_from_drawing(loops: &[Vec<DrawingCurve<'_>>]) -> Result<Option<f64>,
         total -= hole_area.abs();
     }
     Ok(Some(total))
+}
+
+/// A drawn segment as the kernel's own segment: the same line, or the same arc in the direction
+/// the drawing runs it. A conversion, not a computation.
+fn seg2_from_segment(segment: &Segment) -> Seg2 {
+    match *segment {
+        Segment::Line(line) => Seg2::Line { a: point(line.a), b: point(line.b) },
+        Segment::Arc { arc, ccw } => {
+            let sweep = arc.sweep();
+            if ccw {
+                Seg2::Arc { center: point(arc.center), radius: arc.radius, start: arc.start, sweep }
+            } else {
+                Seg2::Arc { center: point(arc.center), radius: arc.radius, start: arc.start + sweep, sweep: -sweep }
+            }
+        }
+    }
+}
+
+/// A closed polyline as one kernel loop: its lines and its arc bulges in the order the drawing runs
+/// them, with the closing piece of a closed one.
+fn loop2_from_polyline(polyline: &Polyline) -> Loop2 {
+    Loop2 { segs: polyline.segments().iter().map(seg2_from_segment).collect() }
+}
+
+/// The area a closed polyline encloses, in drawing units², by the kernel's own Green's-theorem sum
+/// over its segments: exact for lines and arcs, positive when the polyline runs counter-clockwise,
+/// and `None` when the sum is not a finite number.
+pub fn loop_area_from_polyline(polyline: &Polyline) -> Option<f64> {
+    lili_geom::loop_area(&loop2_from_polyline(polyline))
+}
+
+/// The area a circle encloses, in drawing units², as the kernel measures its one full arc.
+pub fn circle_area(circle: &Circle) -> Option<f64> {
+    lili_geom::loop_area(&Loop2::circle(point(circle.center), circle.radius))
 }
 
 /// One region from a drawing's loops, refusing a drawing that encloses more than one.
