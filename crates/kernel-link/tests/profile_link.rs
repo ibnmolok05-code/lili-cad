@@ -13,8 +13,8 @@ use std::f64::consts::{PI, TAU};
 
 use cadcraft_geom::{Arc, Circle, Ellipse, Line, PolyVertex, Polyline, Segment, Spline, Vec2 as CadVec2};
 use cadcraft_kernel_link::{
-    DrawingCurve, LinkError, area_from_drawing, circle_area, curves_from_drawing, loop_area_from_polyline, region_from_drawing,
-    regions_from_drawing,
+    DrawingCurve, LinkError, area_from_drawing, check_region, circle_area, curves_from_drawing, loop_area_from_polyline,
+    region_from_drawing, regions_from_drawing,
 };
 use lili_geom::{Body, MeshTolerance, extrude, measure_mass, revolve};
 use sketcore_record::{Plane, Vec2};
@@ -239,4 +239,43 @@ fn the_kernel_measures_a_bulged_polyline_like_the_app() {
     println!("circle r=50: kernel={kernel:.9} bulge-loop={drawn:.9} exact={:.9}", PI * 2_500.0);
     assert!((kernel - PI * 2_500.0).abs() < 1e-6, "circle: {kernel}");
     assert!((kernel - drawn).abs() < 1e-9, "circle {kernel} against the bulge loop {drawn}");
+}
+
+/// What the kernel says about the loops REGION is handed, printed: the verdicts the command now
+/// takes instead of accepting every closed loop it finds.
+#[test]
+fn the_kernel_decides_whether_loops_are_a_region() {
+    let square = rectangle(0.0, 0.0, 100.0, 100.0);
+    let island = vec![square.clone(), rectangle(25.0, 25.0, 75.0, 75.0)];
+
+    // A bow tie: the two lobes wind opposite ways, so it encloses nothing, and the kernel says why.
+    let bowtie = vec![
+        line((0.0, 0.0), (100.0, 100.0)),
+        line((100.0, 100.0), (100.0, 0.0)),
+        line((100.0, 0.0), (0.0, 100.0)),
+        line((0.0, 100.0), (0.0, 0.0)),
+    ];
+    // Three sides of a square: a gap a person can see.
+    let open = vec![line((0.0, 0.0), (100.0, 0.0)), line((100.0, 0.0), (100.0, 100.0)), line((100.0, 100.0), (0.0, 100.0))];
+
+    let cases: Vec<(&str, Vec<Vec<DrawingCurve<'static>>>, Option<&str>)> = vec![
+        ("square", vec![square], None),
+        ("square with an island", island, None),
+        ("bow tie", vec![bowtie], Some("crosses itself")),
+        ("open chain", vec![open], Some("is open")),
+    ];
+    for (name, loops, expected) in cases {
+        let verdict = match check_region(&loops) {
+            Ok(()) => "accepted".to_string(),
+            Err(e) => format!("refused: {e}"),
+        };
+        println!("{name}: kernel={verdict}");
+        match expected {
+            None => assert!(check_region(&loops).is_ok(), "{name} must be a region: {verdict}"),
+            Some(phrase) => {
+                let refusal = check_region(&loops).expect_err(name).to_string();
+                assert!(refusal.contains(phrase), "{name}: the refusal must say {phrase:?}, it said {refusal:?}");
+            }
+        }
+    }
 }

@@ -78,6 +78,22 @@ impl Region {
         Some(total)
     }
 
+    /// The kernel's refusal of one closed loop drawn as `vertices`, or `None` when it accepts the
+    /// loop or cannot judge it (a spline loop has no exact `Curve2` form yet, so it has no opinion).
+    ///
+    /// This is the decision REGION used to take on its own, which was no decision at all: any closed
+    /// loop became a region. The kernel's refusal names the defect, and it is the message the command
+    /// shows.
+    pub fn refusal_for_loop(vertices: &[PolyVertex]) -> Option<String> {
+        let poly = Polyline { vertices: vertices.to_vec(), closed: true };
+        let drawn: Vec<cadcraft_kernel_link::DrawingCurve<'_>> =
+            poly.segments().iter().map(|s| cadcraft_kernel_link::DrawingCurve::Segment(*s)).collect();
+        match cadcraft_kernel_link::check_region(&[drawn]) {
+            Ok(()) | Err(cadcraft_kernel_link::LinkError::SplineNotBridged) => None,
+            Err(refusal) => Some(refusal.to_string()),
+        }
+    }
+
     /// The app's own area: each loop's exact integral over its lines and bulges, the number the region
     /// answered with before the kernel measured it.
     fn app_area(&self) -> f64 {

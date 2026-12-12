@@ -599,12 +599,20 @@ fn run_boundary(s: &mut Session, p: &Value) -> Result<Value> {
 fn run_region(s: &mut Session, p: &Value) -> Result<Value> {
     let hs = targets(s, p)?;
     let mut n = 0;
+    let mut refused: Vec<(String, String)> = Vec::new();
     for h in hs {
         let vs = {
             let d = s.doc()?;
             d.entity(h).and_then(|e| closed_loop(d, e).map(|v| (v, e.common.clone())))
         };
         if let Some((vs, common)) = vs {
+            // The kernel decides whether these loops make a region, in its own terms: closed, not
+            // flat, not crossing itself. REGION used to take any closed loop, self-crossing ones
+            // included, and a self-crossing region measures as nothing.
+            if let Some(reason) = cadcraft_doc::Region::refusal_for_loop(&vs) {
+                refused.push((h.hex(), reason));
+                continue;
+            }
             let d = s.doc_mut()?;
             d.modify_entity(h, |e| {
                 e.kind = EntityKind::Region(cadcraft_doc::Region::from_loop(vs));
@@ -613,7 +621,15 @@ fn run_region(s: &mut Session, p: &Value) -> Result<Value> {
             n += 1;
         }
     }
-    Ok(json!({ "message": format!("{n} Region(s) created.") }))
+    // The object is left as it was, and the message says which one, why the kernel has no region
+    // there, and what a person can do about it: a refusal with no way forward is a dead end.
+    let mut message = format!("{n} Region(s) created.");
+    for (handle, reason) in &refused {
+        message.push_str(&format!(
+            "\nObject {handle} was left as it was: the kernel has no region there ({reason}). A region is one closed boundary that does not cross itself, so close the gap or remove the crossing, then run REGION again."
+        ));
+    }
+    Ok(json!({ "message": message, "created": n, "refused": refused.len() }))
 }
 
 /// Whether the upper-case `name` is a pattern: a standard one or a loaded one.

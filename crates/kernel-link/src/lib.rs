@@ -199,6 +199,15 @@ pub fn circle_area(circle: &Circle) -> Option<f64> {
     lili_geom::loop_area(&Loop2::circle(point(circle.center), circle.radius))
 }
 
+/// Whether the drawing's loops make a region the kernel accepts, in the kernel's own terms: each
+/// loop finite and of some size, closed within the kernel's join tolerance, not crossing itself, and
+/// enclosing some area. `Err` carries the kernel's refusal, which names what a person has to fix;
+/// `Err(LinkError::SplineNotBridged)` means the kernel has no opinion on this drawing, because a
+/// spline has no exact `Curve2` form yet.
+pub fn check_region(loops: &[Vec<DrawingCurve<'_>>]) -> Result<(), LinkError> {
+    regions_from_drawing(loops).map(|_| ())
+}
+
 /// One region from a drawing's loops, refusing a drawing that encloses more than one.
 pub fn region_from_drawing(loops: &[Vec<DrawingCurve<'_>>]) -> Result<Region2, LinkError> {
     Ok(lili_geom::region_from_loops(&loops_from_drawing(loops)?)?)
