@@ -149,6 +149,22 @@ pub fn regions_from_drawing(loops: &[Vec<DrawingCurve<'_>>]) -> Result<Vec<Regio
     Ok(lili_geom::regions_from_loops(&loops_from_drawing(loops)?)?)
 }
 
+/// The area the drawing's loops enclose, mm², by the kernel's own Green's-theorem sum over their
+/// segments: exact for lines and arcs, and `None` when a loop holds a segment the kernel integrates
+/// rather than works out (a Bézier or a conic), or when the loops do not make one region.
+pub fn area_from_drawing(loops: &[Vec<DrawingCurve<'_>>]) -> Result<Option<f64>, LinkError> {
+    let region = region_from_drawing(loops)?;
+    let mut rings = region.loops();
+    let Some(outer) = rings.next() else { return Ok(None) };
+    let Some(outer_area) = lili_geom::loop_area(outer) else { return Ok(None) };
+    let mut total = outer_area.abs();
+    for hole in rings {
+        let Some(hole_area) = lili_geom::loop_area(hole) else { return Ok(None) };
+        total -= hole_area.abs();
+    }
+    Ok(Some(total))
+}
+
 /// One region from a drawing's loops, refusing a drawing that encloses more than one.
 pub fn region_from_drawing(loops: &[Vec<DrawingCurve<'_>>]) -> Result<Region2, LinkError> {
     Ok(lili_geom::region_from_loops(&loops_from_drawing(loops)?)?)
