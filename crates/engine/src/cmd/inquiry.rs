@@ -882,7 +882,7 @@ impl Interactive for DistM {
                     arcs::push(pts, &mut self.bulges, paper, 0.0);
                     self.sources.push(source.map(|source| crate::snap::ViewportPoint { point: p, ..source }));
                     let model = model_points(&self.sources);
-                    s.echo(format!("Distance = {}", fmt_d(s, path_len(model.as_deref().unwrap_or(pts), &self.bulges))));
+                    s.echo_message(crate::Message::new("Distance = {distance}").with("distance", fmt_d(s, path_len(model.as_deref().unwrap_or(pts), &self.bulges))));
                 }
                 self.length = false;
                 return Ok(Step::Continue);
@@ -908,7 +908,7 @@ impl Interactive for DistM {
                     };
                     self.sources.push(source);
                     let model = model_points(&self.sources);
-                    s.echo(format!("Distance = {}", fmt_d(s, path_len(model.as_deref().unwrap_or(pts), &self.bulges))));
+                    s.echo_message(crate::Message::new("Distance = {distance}").with("distance", fmt_d(s, path_len(model.as_deref().unwrap_or(pts), &self.bulges))));
                 }
                 return Ok(Step::Continue);
             }
@@ -917,7 +917,7 @@ impl Interactive for DistM {
                     self.arcs.point(pts, &mut self.bulges, p)?;
                     self.sources.push(s.picked_viewport);
                     let model = model_points(&self.sources);
-                    s.echo(format!("Distance = {}", fmt_d(s, path_len(model.as_deref().unwrap_or(pts), &self.bulges))));
+                    s.echo_message(crate::Message::new("Distance = {distance}").with("distance", fmt_d(s, path_len(model.as_deref().unwrap_or(pts), &self.bulges))));
                 }
                 Input::Keyword(k) if k == "Undo" && pts.len() > 1 => {
                     self.arcs.undo(pts, &mut self.bulges);
@@ -930,7 +930,7 @@ impl Interactive for DistM {
                     return self.total(s, true);
                 }
                 Input::Keyword(k) if !self.arcs.keyword(&k, pts) => {
-                    s.echo(format!("{k}: not available yet"));
+                    s.echo_message(crate::Message::new("{command}: not available yet").with("command", k));
                 }
                 Input::Enter => return self.total(s, false),
                 _ => {}
@@ -992,7 +992,7 @@ impl DistM {
         if !d.is_finite() {
             return Err(bad("dist", "the distance is too large"));
         }
-        s.echo(format!("Distance = {}", fmt_d(s, d)));
+        s.echo_message(crate::Message::new("Distance = {distance}").with("distance", fmt_d(s, d)));
         s.distance = d;
         Ok(Step::Done)
     }
@@ -1186,7 +1186,7 @@ impl AreaM {
             return Step::Done;
         }
         self.total = self.total_with(v);
-        s.echo(format!("Total volume = {}", fmt_volume(s, self.total)));
+        s.echo_message(crate::Message::new("Total volume = {volume}").with("volume", fmt_volume(s, self.total)));
         Step::Continue
     }
     /// Report an area (and the running total in add/subtract mode); ends the command in single mode.
@@ -1301,7 +1301,7 @@ impl Interactive for AreaM {
                 }
                 k => {
                     if !self.arcs.keyword(k, &self.pts) {
-                        s.echo(format!("{k}: not available yet"));
+                        s.echo_message(crate::Message::new("{command}: not available yet").with("command", k));
                     }
                 }
             },

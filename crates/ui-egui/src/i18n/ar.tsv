@@ -1512,3 +1512,6 @@ menu	View	عرض
 	Object {handle} was left as it was: the kernel has no region there ({reason}). A region is one closed boundary that does not cross itself, so close the gap or remove the crossing, then run REGION again.	الكائن {handle} اتساب زي ما هو: مفيش منطقة عند النواة ({reason}). المنطقة حدود واحدة مقفولة ومش بتتقاطع مع نفسها، فاقفل الفتحة أو شيل التقاطع وبعدها شغّل REGION تاني.
 	Area = {area}, Perimeter = {perimeter}	المساحة = {area}، المحيط = {perimeter}
 	{count} Region(s) created.	اتعمل {count} منطقة.
+	Distance = {distance}	المسافة = {distance}
+	Total volume = {volume}	الحجم الكلي = {volume}
+	{command}: not available yet	{command}: لسه مش متاح
