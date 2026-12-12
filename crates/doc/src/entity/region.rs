@@ -58,8 +58,29 @@ impl Region {
         self.polylines().iter().fold(Bounds2::EMPTY, |b, p| b.union(&p.bounds()))
     }
 
-    /// Outer loops' area less the islands'.
+    /// Outer loops' area less the islands', in drawing units: the shared kernel measures each loop, and
+    /// the app's own exact integral answers only when the kernel declines one.
     pub fn area(&self) -> f64 {
+        self.kernel_area().unwrap_or_else(|| self.app_area())
+    }
+
+    /// Each loop's area by the shared kernel, outer loops added and islands taken away. `None` when the
+    /// kernel declines a loop, which leaves [`Region::app_area`] the answer.
+    fn kernel_area(&self) -> Option<f64> {
+        let mut total = 0.0;
+        for l in &self.loops {
+            let poly = Polyline { vertices: l.vertices.clone(), closed: true };
+            let drawn: Vec<cadcraft_kernel_link::DrawingCurve<'_>> =
+                poly.segments().iter().map(|s| cadcraft_kernel_link::DrawingCurve::Segment(*s)).collect();
+            let a = cadcraft_kernel_link::area_from_drawing(&[drawn]).ok()??;
+            total += a.abs() * if l.outer { 1.0 } else { -1.0 };
+        }
+        Some(total)
+    }
+
+    /// The app's own area: each loop's exact integral over its lines and bulges, the number the region
+    /// answered with before the kernel measured it.
+    fn app_area(&self) -> f64 {
         self.loops.iter().map(|l| Polyline { vertices: l.vertices.clone(), closed: true }.area().abs() * if l.outer { 1.0 } else { -1.0 }).sum()
     }
 
