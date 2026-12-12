@@ -55,6 +55,8 @@ use serde_json::Value;
 
 pub use array_live::{ArrayLive, ArrayLiveKind};
 pub use cadcraft_doc as doc;
+mod msg;
+pub use msg::{KeyedLine, Message};
 pub use cadcraft_fonts as fonts;
 pub use cadcraft_geom as geom;
 pub use cadcraft_render as render;
@@ -140,6 +142,9 @@ pub struct Session {
     /// The command history. It is trimmed from the front when it grows long, so to find the lines
     /// echoed since some moment keep a [`Session::log_mark`], not an index into it.
     pub log: Vec<String>,
+    /// The key each line of [`Session::log`] carries, when it has one: the window asks for it to
+    /// show the line in the language the person chose. Same length as `log`, one entry per line.
+    keys: Vec<Option<KeyedLine>>,
     /// Lines [`Session::echo`] has added to `log`, trimmed and cleared ones included.
     echoed: u64,
     pub last_command: Option<String>,
@@ -256,6 +261,7 @@ impl Session {
             program_input: false,
             suspended: None,
             log: Vec::new(),
+            keys: Vec::new(),
             echoed: 0,
             last_command: None,
             last_paste_table: None,
@@ -357,12 +363,20 @@ impl Session {
 
     /// Message on the command line history.
     pub fn echo(&mut self, msg: impl Into<String>) {
-        let m = msg.into();
+        self.echo_message(Message::plain(msg.into()));
+    }
+
+    /// Show a message that carries a key of its own, so the window can show it in the language the
+    /// person chose. See [`Message`].
+    pub fn echo_message(&mut self, message: Message) {
+        let m = message.text();
         log::debug!("{m}");
+        self.keys.push(message.keyed());
         self.log.push(m);
         self.echoed = self.echoed.saturating_add(1);
         if self.log.len() > 5000 {
             self.log.drain(..1000);
+            self.keys.drain(..1000);
         }
     }
 
@@ -374,6 +388,11 @@ impl Session {
 
     /// The lines echoed since `mark` ([`Session::log_mark`]) that the history still holds: all of
     /// them, or the last ones when the history was trimmed past the first.
+    /// The key and values behind line `index` of the log, when that line carries one.
+    pub fn key_of(&self, index: usize) -> Option<(&str, &[(&'static str, String)])> {
+        self.keys.get(index).and_then(Option::as_ref).map(|k| (k.key.as_str(), k.values.as_slice()))
+    }
+
     pub fn log_since(&self, mark: u64) -> &[String] {
         let new = usize::try_from(self.echoed.saturating_sub(mark)).unwrap_or(usize::MAX);
         self.log.get(self.log.len().saturating_sub(new)..).unwrap_or_default()
