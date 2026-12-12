@@ -13,7 +13,7 @@ use std::f64::consts::{PI, TAU};
 
 use cadcraft_geom::{Arc, Circle, Ellipse, Line, Polyline, Segment, Spline, Vec2 as CadVec2};
 use cadcraft_kernel_link::{
-    DrawingCurve, LinkError, curves_from_drawing, region_from_drawing, regions_from_drawing,
+    DrawingCurve, LinkError, area_from_drawing, curves_from_drawing, region_from_drawing, regions_from_drawing,
 };
 use lili_geom::{Body, MeshTolerance, extrude, measure_mass, revolve};
 use sketcore_record::{Plane, Vec2};
@@ -171,4 +171,26 @@ fn an_open_loop_is_refused_and_the_refusal_travels() {
     let loops = [vec![line((0.0, 0.0), (10.0, 0.0)), line((10.0, 0.0), (10.0, 10.0))]];
     let error = regions_from_drawing(&loops).expect_err("an open loop is not a region");
     assert!(matches!(error, LinkError::Kernel(_)), "got {error:?}");
+}
+
+/// The number the app shows for a closed shape and the number the kernel measures for it are one
+/// number: this is the comparison `cadcraft_doc::Region::area` is switched onto the kernel on, and the
+/// test that fails first if a later kernel revision measures a profile differently from the drawing.
+#[test]
+fn the_kernel_area_matches_the_app_area() {
+    // A rectangle drawn as four lines, against the app's own exact integral of the same ring.
+    let app = Polyline::from_points(&[(0.0, 0.0), (100.0, 0.0), (100.0, 60.0), (0.0, 60.0)].map(|(x, y)| CadVec2::new(x, y)), true);
+    let kernel = area_from_drawing(&[rectangle(0.0, 0.0, 100.0, 60.0)]).expect("bridged").expect("measured");
+    assert!((kernel - app.area().abs()).abs() < 1e-9, "rectangle: kernel {kernel}, app {}", app.area().abs());
+
+    // A circle: pi r^2, the app's analytic area against the kernel's integral over the same arc.
+    let kernel = area_from_drawing(&[vec![circle((0.0, 0.0), 50.0)]]).expect("bridged").expect("measured");
+    let app = std::f64::consts::PI * 50.0 * 50.0;
+    assert!((kernel - app).abs() < 1e-6, "circle: kernel {kernel}, app {app}");
+
+    // A square with a square island: the outer loop adds, the hole takes away.
+    let outer = rectangle(0.0, 0.0, 100.0, 100.0);
+    let hole = rectangle(25.0, 25.0, 75.0, 75.0);
+    let kernel = area_from_drawing(&[outer, hole]).expect("bridged").expect("measured");
+    assert!((kernel - (10_000.0 - 2_500.0)).abs() < 1e-9, "island: kernel {kernel}");
 }
