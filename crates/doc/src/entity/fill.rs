@@ -19,6 +19,20 @@ pub struct HatchLoop {
     pub sources: Vec<Handle>,
 }
 
+impl HatchLoop {
+    /// The area this loop encloses, in drawing units, measured by the shared kernel: exact for lines and
+    /// arcs, and the app's own exact integral where the kernel declines a loop it cannot measure that way.
+    pub fn area(&self) -> f64 {
+        let poly = cadcraft_geom::Polyline { vertices: self.vertices.clone(), closed: true };
+        let drawn: Vec<cadcraft_kernel_link::DrawingCurve<'_>> =
+            poly.segments().iter().map(|s| cadcraft_kernel_link::DrawingCurve::Segment(*s)).collect();
+        match cadcraft_kernel_link::area_from_drawing(&[drawn]).ok().flatten() {
+            Some(a) => a.abs(),
+            None => poly.area().abs(),
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Hatch {
