@@ -349,7 +349,7 @@ pub fn quick_properties(app: &mut CadApp, ctx: &egui::Context) {
                         num_row(ui, "Center Y", id("cy"), c.center.y, &mut set, "cy");
                         num_row(ui, "Radius", id("r"), c.radius, &mut set, "radius");
                         num_row(ui, "Diameter", id("d"), c.radius * 2.0, &mut set, "diameter");
-                        ro_row(ui, "Area", format!("{:.4}", c.radius * c.radius * std::f64::consts::PI));
+                        ro_row(ui, "Area", format!("{:.4}", cadcraft_doc::measure::circle_area(&cadcraft_geom::Circle { center: c.center.xy(), radius: c.radius })));
                         if let Some((k, v)) = &set {
                             if k == "cx" {
                                 set = Some(("center".into(), json!([v, c.center.y])));
@@ -367,7 +367,7 @@ pub fn quick_properties(app: &mut CadApp, ctx: &egui::Context) {
                         let g = cadcraft_geom::Polyline { vertices: p.vertices.clone(), closed: p.closed };
                         ro_row(ui, "Length", format!("{:.4}", g.len()));
                         if p.closed {
-                            ro_row(ui, "Area", format!("{:.4}", g.area().abs()));
+                            ro_row(ui, "Area", format!("{:.4}", cadcraft_doc::measure::polyline_area(&g).abs()));
                         }
                         num_row(ui, "Global width", id("w"), p.const_width, &mut set, "width");
                     }

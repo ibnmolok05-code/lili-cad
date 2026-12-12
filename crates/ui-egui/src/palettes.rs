@@ -1302,7 +1302,7 @@ pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
                 num(ui, "Radius", "radius", len(c.radius), &mut set, &mut bad, ids);
                 num(ui, "Diameter", "diameter", len(c.radius * 2.0), &mut set, &mut bad, ids);
                 num(ui, "Circumference", "circumference", len(c.radius * std::f64::consts::TAU), &mut set, &mut bad, ids);
-                num(ui, "Area", "area", real(c.radius * c.radius * std::f64::consts::PI), &mut set, &mut bad, ids);
+                num(ui, "Area", "area", real(cadcraft_doc::measure::circle_area(&cadcraft_geom::Circle { center: c.center.xy(), radius: c.radius })), &mut set, &mut bad, ids);
                 if let Some(v) = &mut set
                     && let Some(o) = v.as_object_mut()
                 {
@@ -1580,7 +1580,7 @@ pub(crate) fn properties_section(app: &mut CadApp, ui: &mut egui::Ui) {
                 let length = shared("poly.length", &|k| if let EntityKind::LwPolyline(p) = k { Some(lenx(geom(p).len())) } else { None });
                 prop_row(ui, "Length", |ui| read_only(ui, &length));
                 let area = shared("poly.area", &|k| {
-                    if let EntityKind::LwPolyline(p) = k { Some(if p.closed { real(geom(p).area().abs()) } else { String::new() }) } else { None }
+                    if let EntityKind::LwPolyline(p) = k { Some(if p.closed { real(cadcraft_doc::measure::polyline_area(&geom(p)).abs()) } else { String::new() }) } else { None }
                 });
                 prop_row(ui, "Area", |ui| read_only(ui, &area));
                 let closed = shared("poly.closed", &|k| {

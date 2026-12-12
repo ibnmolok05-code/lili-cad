@@ -206,7 +206,7 @@ fn facts(s: &Session, e: &Entity, tol: f64) -> Result<Facts> {
                 return Ok(Facts::Skip("fewer than two vertices"));
             }
             let g = Polyline { vertices, closed: true };
-            let signed = g.area();
+            let signed = cadcraft_doc::measure::polyline_area(&g);
             let n = g.vertices.len();
             let dups = (0..n)
                 .filter_map(|i| {
